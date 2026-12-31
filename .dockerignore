@@ -1,0 +1,7 @@
+.git
+.lake
+ci-bundle
+cert-out
+cert-out-lean4lean
+combined-cert
+__pycache__
