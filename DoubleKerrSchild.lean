@@ -461,4 +461,222 @@ theorem double_kSchild_mul_linearInv_iff
 
 end LinearInverse
 
+/-! ### The non-degeneracy Prop, its release lemmas, and the theorems stated through it -/
+
+section Nondegenerate
+
+variable [DecidableEq n]
+
+/-- **Non-degeneracy of the double Kerr-Schild data** for the necessity direction:
+`2 ≠ 0` in `F`, both profile functions nonzero, and `k1`, `k2` linearly independent.
+These are exactly the extra conditions under which `g * g_lin = 1` forces
+`η(k1, k1) = η(k2, k2) = η(k1, k2) = 0`. The argument `η` is carried so that the Prop is
+attached to the background metric of the ansatz; the conditions themselves do not depend on it. -/
+def DoubleKSNondegenerate (_η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F) : Prop :=
+  (2 : F) ≠ 0 ∧ H1 ≠ 0 ∧ H2 ≠ 0 ∧ LinearIndependent F ![k1, k2]
+
+omit [Fintype n] [DecidableEq n] in
+/-- Constructor: the four conditions give non-degeneracy. -/
+theorem DoubleKSNondegenerate.of_conditions {η : Matrix n n F} {H1 H2 : F} {k1 k2 : n → F}
+    (h2 : (2 : F) ≠ 0) (hH1 : H1 ≠ 0) (hH2 : H2 ≠ 0)
+    (hli : LinearIndependent F ![k1, k2]) : DoubleKSNondegenerate η H1 H2 k1 k2 :=
+  ⟨h2, hH1, hH2, hli⟩
+
+omit [Fintype n] [DecidableEq n] in
+/-- Release from `NeZero (2 : F)`: only `H1 ≠ 0`, `H2 ≠ 0` and linear independence remain. -/
+theorem DoubleKSNondegenerate.of_neZero_two [NeZero (2 : F)] {η : Matrix n n F} {H1 H2 : F}
+    {k1 k2 : n → F} (hH1 : H1 ≠ 0) (hH2 : H2 ≠ 0) (hli : LinearIndependent F ![k1, k2]) :
+    DoubleKSNondegenerate η H1 H2 k1 k2 :=
+  ⟨NeZero.ne (2 : F), hH1, hH2, hli⟩
+
+omit [Fintype n] [DecidableEq n] in
+/-- Release in characteristic zero: only `H1 ≠ 0`, `H2 ≠ 0` and linear independence remain. -/
+theorem DoubleKSNondegenerate.of_charZero [CharZero F] {η : Matrix n n F} {H1 H2 : F}
+    {k1 k2 : n → F} (hH1 : H1 ≠ 0) (hH2 : H2 ≠ 0) (hli : LinearIndependent F ![k1, k2]) :
+    DoubleKSNondegenerate η H1 H2 k1 k2 :=
+  ⟨two_ne_zero, hH1, hH2, hli⟩
+
+omit [Fintype n] [DecidableEq n] in
+/-- Release of linear independence from a natural non-proportionality condition:
+if `k1 ≠ 0` and `k2` is not a scalar multiple of `k1`, then `k1, k2` are linearly independent.
+Nullness and orthogonality are not needed, and they cannot replace `k1 ≠ 0`:
+`k1 = 0` is null and orthogonal to every `k2`, yet `![0, k2]` is linearly dependent. -/
+theorem linearIndependent_pair_of_not_smul {k1 k2 : n → F} (hk1 : k1 ≠ 0)
+    (hnp : ∀ c : F, k2 ≠ c • k1) : LinearIndependent F ![k1, k2] := by
+  rw [LinearIndependent.pair_iff]
+  intro s t hst
+  by_cases ht : t = 0
+  · subst ht
+    rw [zero_smul, add_zero] at hst
+    exact ⟨(smul_eq_zero.mp hst).resolve_right hk1, rfl⟩
+  · exfalso
+    apply hnp (-(t⁻¹ * s))
+    have h2 : t • k2 = -(s • k1) := eq_neg_of_add_eq_zero_right hst
+    calc k2 = t⁻¹ • (t • k2) := by rw [smul_smul, inv_mul_cancel₀ ht, one_smul]
+      _ = t⁻¹ • (-(s • k1)) := by rw [h2]
+      _ = (-(t⁻¹ * s)) • k1 := by rw [smul_neg, smul_smul, neg_smul]
+
+omit [Fintype n] [DecidableEq n] in
+/-- Release of non-degeneracy from `2 ≠ 0`, `H1 ≠ 0`, `H2 ≠ 0`, `k1 ≠ 0` and
+"`k2` is not a scalar multiple of `k1`". -/
+theorem DoubleKSNondegenerate.of_not_smul {η : Matrix n n F} {H1 H2 : F} {k1 k2 : n → F}
+    (h2 : (2 : F) ≠ 0) (hH1 : H1 ≠ 0) (hH2 : H2 ≠ 0) (hk1 : k1 ≠ 0)
+    (hnp : ∀ c : F, k2 ≠ c • k1) : DoubleKSNondegenerate η H1 H2 k1 k2 :=
+  ⟨h2, hH1, hH2, linearIndependent_pair_of_not_smul hk1 hnp⟩
+
+/-- **Necessity, stated through the non-degeneracy Prop.** -/
+theorem double_linearInv_necessity_nd
+    (η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det)
+    (hnd : DoubleKSNondegenerate η H1 H2 k1 k2)
+    (hinv : doubleKSchild η H1 H2 k1 k2 * doubleLinearInv η H1 H2 k1 k2 = 1) :
+    IsNull η k1 ∧ IsNull η k2 ∧ IsOrthogonal η k1 k2 :=
+  double_linearInv_necessity η H1 H2 k1 k2 hη hdet hnd.1 hnd.2.1 hnd.2.2.1 hnd.2.2.2 hinv
+
+/-- **Biconditional, stated through the non-degeneracy Prop.** -/
+theorem double_kSchild_mul_linearInv_iff_nd
+    (η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det)
+    (hnd : DoubleKSNondegenerate η H1 H2 k1 k2) :
+    doubleKSchild η H1 H2 k1 k2 * doubleLinearInv η H1 H2 k1 k2 = 1 ↔
+      IsNull η k1 ∧ IsNull η k2 ∧ IsOrthogonal η k1 k2 :=
+  double_kSchild_mul_linearInv_iff η H1 H2 k1 k2 hη hdet hnd.1 hnd.2.1 hnd.2.2.1 hnd.2.2.2
+
+/-- **Necessity in characteristic zero**, with the non-degeneracy Prop released. -/
+theorem double_linearInv_necessity_charZero [CharZero F]
+    (η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det)
+    (hH1 : H1 ≠ 0) (hH2 : H2 ≠ 0) (hli : LinearIndependent F ![k1, k2])
+    (hinv : doubleKSchild η H1 H2 k1 k2 * doubleLinearInv η H1 H2 k1 k2 = 1) :
+    IsNull η k1 ∧ IsNull η k2 ∧ IsOrthogonal η k1 k2 :=
+  double_linearInv_necessity_nd η H1 H2 k1 k2 hη hdet
+    (DoubleKSNondegenerate.of_charZero hH1 hH2 hli) hinv
+
+/-- **Biconditional in characteristic zero**, with the non-degeneracy Prop released. -/
+theorem double_kSchild_mul_linearInv_iff_charZero [CharZero F]
+    (η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det)
+    (hH1 : H1 ≠ 0) (hH2 : H2 ≠ 0) (hli : LinearIndependent F ![k1, k2]) :
+    doubleKSchild η H1 H2 k1 k2 * doubleLinearInv η H1 H2 k1 k2 = 1 ↔
+      IsNull η k1 ∧ IsNull η k2 ∧ IsOrthogonal η k1 k2 :=
+  double_kSchild_mul_linearInv_iff_nd η H1 H2 k1 k2 hη hdet
+    (DoubleKSNondegenerate.of_charZero hH1 hH2 hli)
+
+end Nondegenerate
+
+/-! ### Counterexamples: each extra condition is necessary
+
+Small concrete data over `ℚ` and `ZMod 2`. Each counterexample keeps all the other
+hypotheses and drops exactly one condition. -/
+
+section Counterexamples
+
+/-- The Minkowski matrix `diag(-1, 1)` over `ℚ`. -/
+def minkowski2Q : Matrix (Fin 2) (Fin 2) ℚ := !![(-1 : ℚ), 0; 0, 1]
+
+/-- The non-symmetric matrix `!![0, 1; 0, 0]` over `ℚ`. -/
+def nonsymmQ : Matrix (Fin 2) (Fin 2) ℚ := !![(0 : ℚ), 1; 0, 0]
+
+theorem minkowski2Q_isSymm : minkowski2Q.IsSymm := by
+  unfold Matrix.IsSymm minkowski2Q
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+theorem minkowski2Q_det_isUnit : IsUnit minkowski2Q.det := by
+  rw [minkowski2Q, Matrix.det_fin_two_of]
+  norm_num
+
+/-- **Characteristic 2.** Over `ZMod 2`, with `η = 1`, `H1 = H2 = 1`, `k1 = (1, 0)`,
+`k2 = (0, 1)`: `η` is symmetric and invertible, `H1 ≠ 0`, `H2 ≠ 0`, `k1, k2` are linearly
+independent, and `g * g_lin = 1`, but `k1` is not `η`-null. So `(2 : F) ≠ 0` cannot be dropped. -/
+theorem necessity_counterexample_charTwo :
+    (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)).IsSymm ∧
+    IsUnit (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)).det ∧
+    (1 : ZMod 2) ≠ 0 ∧ (1 : ZMod 2) ≠ 0 ∧
+    LinearIndependent (ZMod 2) ![(![1, 0] : Fin 2 → ZMod 2), ![0, 1]] ∧
+    doubleKSchild (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) 1 1 ![1, 0] ![0, 1] *
+      doubleLinearInv (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) 1 1 ![1, 0] ![0, 1] = 1 ∧
+    ¬ IsNull (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) ![1, 0] ∧
+    (2 : ZMod 2) = 0 := by
+  refine ⟨Matrix.isSymm_one, ?_, by decide, by decide, ?_, ?_, ?_, by decide⟩
+  · rw [Matrix.det_one]; exact isUnit_one
+  · rw [LinearIndependent.pair_iff]
+    intro s t h
+    have h0 := congrFun h 0
+    have h1 := congrFun h 1
+    simp at h0 h1
+    exact ⟨h0, h1⟩
+  · have h2 : (2 : ZMod 2) = 0 := by decide
+    simp [doubleKSchild, doubleLinearInv, h2]
+  · simp [IsNull, form, dotProduct, Fin.sum_univ_two]
+
+/-- **`H2 = 0`.** Over `ℚ`, with `η = diag(-1, 1)`, `H1 = 1`, `H2 = 0`, `k1 = (1, 1)`,
+`k2 = (1, 0)`: `η` is symmetric and invertible, `2 ≠ 0`, `H1 ≠ 0`, `k1, k2` are linearly
+independent, `k1` is `η`-null, and `g * g_lin = 1`, but `k2` is not `η`-null. So `H2 ≠ 0`
+cannot be dropped. -/
+theorem necessity_counterexample_H2_zero :
+    minkowski2Q.IsSymm ∧ IsUnit minkowski2Q.det ∧ (2 : ℚ) ≠ 0 ∧ (1 : ℚ) ≠ 0 ∧
+    LinearIndependent ℚ ![(![1, 1] : Fin 2 → ℚ), ![1, 0]] ∧
+    IsNull minkowski2Q ![1, 1] ∧
+    doubleKSchild minkowski2Q 1 0 ![1, 1] ![1, 0] *
+      doubleLinearInv minkowski2Q 1 0 ![1, 1] ![1, 0] = 1 ∧
+    ¬ IsNull minkowski2Q ![1, 0] := by
+  refine ⟨minkowski2Q_isSymm, minkowski2Q_det_isUnit, by norm_num, by norm_num, ?_, ?_, ?_, ?_⟩
+  · rw [LinearIndependent.pair_iff]
+    intro s t h
+    have h0 := congrFun h 0
+    have h1 := congrFun h 1
+    simp at h0 h1
+    exact ⟨h1, by rw [h1] at h0; linarith⟩
+  · simp [IsNull, form, minkowski2Q, dotProduct, mulVec, Fin.sum_univ_two]
+  · rw [double_kSchild_mul_linearInv_general minkowski2Q 1 0 ![1, 1] ![1, 0]
+      minkowski2Q_isSymm minkowski2Q_det_isUnit]
+    simp [form, minkowski2Q, dotProduct, mulVec, Fin.sum_univ_two]
+  · simp [IsNull, form, minkowski2Q, dotProduct, mulVec, Fin.sum_univ_two]
+
+
+/-- **`k1 = k2` with `H2 = -H1`.** Over `ℚ`, with `η = diag(-1, 1)`, `H1 = 1`, `H2 = -1`,
+`k1 = k2 = (1, 0)`: `η` is symmetric and invertible, `2 ≠ 0`, `H1 ≠ 0`, `H2 ≠ 0`, and
+`g * g_lin = 1`, but `k1` is not `η`-null (and `k1, k2` are linearly dependent). So linear
+independence cannot be dropped. -/
+theorem necessity_counterexample_dependent :
+    minkowski2Q.IsSymm ∧ IsUnit minkowski2Q.det ∧ (2 : ℚ) ≠ 0 ∧ (1 : ℚ) ≠ 0 ∧ (-1 : ℚ) ≠ 0 ∧
+    ¬ LinearIndependent ℚ ![(![1, 0] : Fin 2 → ℚ), ![1, 0]] ∧
+    doubleKSchild minkowski2Q 1 (-1) ![1, 0] ![1, 0] *
+      doubleLinearInv minkowski2Q 1 (-1) ![1, 0] ![1, 0] = 1 ∧
+    ¬ IsNull minkowski2Q ![1, 0] := by
+  refine ⟨minkowski2Q_isSymm, minkowski2Q_det_isUnit, by norm_num, by norm_num, by norm_num,
+    ?_, ?_, ?_⟩
+  · intro hli
+    have h := (LinearIndependent.pair_iff.mp hli) 1 (-1) (by simp)
+    norm_num at h
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [doubleKSchild, doubleLinearInv, minkowski2Q, lower, Matrix.mul_apply,
+        Matrix.inv_def, Matrix.adjugate_fin_two, Matrix.det_fin_two,
+        Fin.sum_univ_two]
+  · simp [IsNull, form, minkowski2Q, dotProduct, mulVec, Fin.sum_univ_two]
+
+/-- **Non-symmetric `η`.** Over `ℚ`, with `η = !![0, 1; 0, 0]`, `H1 = 1`, `H2 = 1`,
+`k1 = (0, 1)`, `k2 = (1, 0)`: `k1` and `k2` are `η`-null and `η(k1, k2) = 0`, but `η` is not
+symmetric and `k2` is not null for `g`. So symmetry of `η` cannot be dropped from
+`double_kSchild_nulls`. -/
+theorem nulls_counterexample_nonsymm :
+    ¬ nonsymmQ.IsSymm ∧
+    IsNull nonsymmQ ![0, 1] ∧ IsNull nonsymmQ ![1, 0] ∧ IsOrthogonal nonsymmQ ![0, 1] ![1, 0] ∧
+    ¬ IsNull (doubleKSchild nonsymmQ 1 1 ![0, 1] ![1, 0]) ![1, 0] := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro hs
+    have h := congrFun (congrFun hs 1) 0
+    simp [nonsymmQ, Matrix.transpose_apply] at h
+  · simp [IsNull, form, nonsymmQ, dotProduct, mulVec, Fin.sum_univ_two]
+  · simp [IsNull, form, nonsymmQ, dotProduct, mulVec, Fin.sum_univ_two]
+  · simp [IsOrthogonal, form, nonsymmQ, dotProduct, mulVec, Fin.sum_univ_two]
+  · simp [IsNull, form, doubleKSchild, nonsymmQ, lower, dotProduct, mulVec, vecMulVec_apply,
+      Fin.sum_univ_two]
+
+end Counterexamples
+
 end DoubleKerrSchild
+
+
