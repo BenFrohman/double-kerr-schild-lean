@@ -34,3 +34,27 @@ import TruthGate.Semantics
 
 #print axioms DoubleKerrSchildTruthGate.mul_linearInv_iff_locked
 #print axioms DoubleKerrSchildTruthGate.intended_correspondence_mul_linearInv_iff
+
+#print axioms DoubleKerrSchildTruthGate.necessity_nd_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_necessity_nd
+
+#print axioms DoubleKerrSchildTruthGate.iff_nd_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_iff_nd
+
+#print axioms DoubleKerrSchildTruthGate.necessity_charZero_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_necessity_charZero
+
+#print axioms DoubleKerrSchildTruthGate.iff_charZero_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_iff_charZero
+
+#print axioms DoubleKerrSchildTruthGate.counter_charTwo_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_counter_charTwo
+
+#print axioms DoubleKerrSchildTruthGate.counter_H2_zero_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_counter_H2_zero
+
+#print axioms DoubleKerrSchildTruthGate.counter_dependent_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_counter_dependent
+
+#print axioms DoubleKerrSchildTruthGate.counter_nonsymm_locked
+#print axioms DoubleKerrSchildTruthGate.intended_correspondence_counter_nonsymm
