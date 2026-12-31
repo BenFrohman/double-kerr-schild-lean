@@ -4,12 +4,12 @@
   "toolchain": "leanprover/lean4:v4.22.0",
   "semantics": "TruthGate/Semantics.lean",
   "truthNamespace": "DoubleKerrSchildTruthGate",
-  "generatedAtCommit": "4b97fda7a46e7f151b83e9a983fa561efec92173",
+  "generatedAtCommit": "8066d7214a41f07ff4b2e6fc104f10017a27d41c",
   "approval": {
     "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
     "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
     "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
-    "verifiedAgainst": "4b97fda7a46e7f151b83e9a983fa561efec92173",
+    "verifiedAgainst": "8066d7214a41f07ff4b2e6fc104f10017a27d41c",
     "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
   },
   "standard_axioms": [
