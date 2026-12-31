@@ -1,0 +1,164 @@
+{
+  "schema": 3,
+  "repo": "BenFrohman/double-kerr-schild-lean",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "semantics": "TruthGate/Semantics.lean",
+  "truthNamespace": "DoubleKerrSchildTruthGate",
+  "generatedAtCommit": "8066d7214a41f07ff4b2e6fc104f10017a27d41c",
+  "approval": {
+    "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+    "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
+    "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
+    "verifiedAgainst": "8066d7214a41f07ff4b2e6fc104f10017a27d41c",
+    "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
+  },
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "paper": {
+    "path": "README.md",
+    "sha256": "91cfa2da072ad5b94ac783998868988c0dedef9aba392e8a56b4bdabe67c2a9e"
+  },
+  "scope": "Principal algebraic statements of DoubleKerrSchild.lean (9 entries); the remaining theorems in the CI axiom table are helper lemmas.",
+  "open": {
+    "note": "Nothing in this repository is an open problem: it formalizes the algebraic double Kerr-Schild ansatz over an arbitrary field; no curvature, Ricci, Einstein-equation, vacuum, or spacetime claim is made."
+  },
+  "sourceGlobs": [
+    "DoubleKerrSchild.lean"
+  ],
+  "forbidInTranscription": [
+    "formal_claim",
+    "DoubleKerrSchild",
+    "\\bdoubleKSchild\\b",
+    "\\bdoubleLinearInv\\b",
+    "\\bIsNull\\b",
+    "\\bIsOrthogonal\\b",
+    "\\blower\\b",
+    "\\braise\\b",
+    "\\bform\\b",
+    "intended_correspondence",
+    "_locked"
+  ],
+  "transcriptionRegionSha256": "35d8e26c35cb18df1bece21b5fdf7b09a6e34cae8e63b1232248f01aafd34140",
+  "entries": [
+    {
+      "id": "nulls",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_nulls",
+      "publicTheorem": "DoubleKerrSchildTruthGate.nulls_locked",
+      "status": "Proved outright; symmetry of eta, eta-nullness of k1 and k2, and eta-orthogonality are explicit hypotheses.",
+      "quotes": [
+        "If η is symmetric, k1 and k2 are η-null, and η(k1, k2) = 0, then k1 and k2 are g-null and g-orthogonal."
+      ],
+      "paperClaimSha256": "bad36b2a4e33a2e5e10f2dbded07cfa534aa54a6c666237f67d8609b591aaecf",
+      "formalClaimSha256": "b0fb19e2fb96ddf27b546ff4e1318b6ac9cd470eb4e8eff829d7543d2214774b",
+      "correspondenceSha256": "1d652244400c71d6885e4ec49ce4a1432d4bc0983cbf0c4c82cf0c8b28788251",
+      "publicTheoremSha256": "c74b1a3e6b2b16bf2d9efa62250bc17f2ad803ae898ddfef7aa52d72f0af8df3"
+    },
+    {
+      "id": "mul_linearInv_general",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_mul_linearInv_general",
+      "publicTheorem": "DoubleKerrSchildTruthGate.mul_linearInv_general_locked",
+      "status": "Proved outright; no nullness or orthogonality assumed, only symmetric invertible eta.",
+      "quotes": [
+        "For symmetric invertible η and arbitrary H1, H2, k1, k2 (no nullness or orthogonality assumed): g * g_lin equals 1 minus the four rank-1 remainder terms proportional to η(k1, k1), η(k1, k2), η(k1, k2), and η(k2, k2)."
+      ],
+      "paperClaimSha256": "5269cef91435e33932fb991abe3b1580e420fac2b29b34cd886d9e471d73fc4d",
+      "formalClaimSha256": "8359c1da9d79ae7ed73bc4b2d9680ae4d6d028fc9b5e974e153ac0d7c91105b8",
+      "correspondenceSha256": "cbff50c4e64735fa7017e52b412047c6ea750ee3b0f55a043316028c80b4301a",
+      "publicTheoremSha256": "c298a9bc6968d3990294f3a9de56ed926039cfabd9187b020a7d684b384555b5"
+    },
+    {
+      "id": "mul_linearInv",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_mul_linearInv",
+      "publicTheorem": "DoubleKerrSchildTruthGate.mul_linearInv_locked",
+      "status": "Proved outright; symmetry, invertibility, nullness, and orthogonality are explicit hypotheses.",
+      "quotes": [
+        "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g * g_lin = 1."
+      ],
+      "paperClaimSha256": "2bb6a4687065cf985b5359a93ccb82cc11adf81b7f4979750c7dd620e53c7641",
+      "formalClaimSha256": "3e6993665beac53ea3359aa8d8fe9f0df72183794b0770662c078f880666f1e4",
+      "correspondenceSha256": "be21a7827398cb616c09c397187cdc3b9324a76847ac96300cbbc62464326430",
+      "publicTheoremSha256": "7761fb543b803e078fd913a3a416780b9d8ad6feb1003757ee2215efe401ff7c"
+    },
+    {
+      "id": "linearInv_mul",
+      "leanTheorem": "DoubleKerrSchild.doubleLinearInv_mul_double_kSchild",
+      "publicTheorem": "DoubleKerrSchildTruthGate.linearInv_mul_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g_lin * g = 1."
+      ],
+      "paperClaimSha256": "3b42ad47b5b39f807dd5848b681423822ed716d9f6d55db34e138edbca1d3788",
+      "formalClaimSha256": "b031961c6140c61c0cf41bce14806b6c8c426d6c75bbf1b36fb1e4a6a5fda531",
+      "correspondenceSha256": "cc0cdf50c1255636bdece195e5a8df99bea12d2821e3555bcdd0b016a1df2683",
+      "publicTheoremSha256": "e38c21125b0d47d4fdef110c6e4bd980571a5335e1d9383bb4e3f98a94212798"
+    },
+    {
+      "id": "det_isUnit",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_det_isUnit",
+      "publicTheorem": "DoubleKerrSchildTruthGate.det_isUnit_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: det g is a unit."
+      ],
+      "paperClaimSha256": "adb1e9e9a5fbfb503f4f778e20dac4558c45e9a53a2a54c37e20a4f2ffd2e09e",
+      "formalClaimSha256": "22e95c06ab8cb45ca5ae6a912cab502513ab6c74c96cf044e0d3e2c41ca40899",
+      "correspondenceSha256": "6b2a8eb288cbc0ea1c2de9ce79d80d65b158d274021b2cab02a1ed4fe0abecd3",
+      "publicTheoremSha256": "8bb2020c8de1cd389c9aa39fd96b6271602dcbc714777445876ab278c14b5b76"
+    },
+    {
+      "id": "inv_exact",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_inv",
+      "publicTheorem": "DoubleKerrSchildTruthGate.inv_exact_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g⁻¹ = η⁻¹ - 2 H1 k1 k1ᵀ - 2 H2 k2 k2ᵀ."
+      ],
+      "paperClaimSha256": "040bab15915ab9b1f48c6e3592808a0bcf3ecd4ac65f1fd42478dacabfd5363f",
+      "formalClaimSha256": "1b0ddc0039fe1851294cad9bcad501706e948f61731c72c616c1ca1abd6e7b5d",
+      "correspondenceSha256": "514e25c9b18e419c62883ac0e3090c678e6740c93baa28fadb837c83d08cce22",
+      "publicTheoremSha256": "058c30216bdca56dc65a2afc789565648c2649487bc9b0811f5b4c508e0d2f2f"
+    },
+    {
+      "id": "det_eq",
+      "leanTheorem": "DoubleKerrSchild.det_double_kSchild",
+      "publicTheorem": "DoubleKerrSchildTruthGate.det_eq_locked",
+      "status": "Proved outright; invertible eta (symmetry not needed), nullness, and orthogonality are explicit hypotheses.",
+      "quotes": [
+        "For invertible η (symmetry not required) with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: det g = det η."
+      ],
+      "paperClaimSha256": "23c82250000ea9d1cf75ec007ecfed2ca55532ae9904fc7568b0d294e7b22de3",
+      "formalClaimSha256": "9e23b0a83121816cb6dbfa95f15d18f1aac2648fab71bad5b94d257f0f8e377c",
+      "correspondenceSha256": "a4e33f286ee7e692d5aa44704fd0bb8dfe67882a30f1c9b940f6bfb46e26b172",
+      "publicTheoremSha256": "8fe11192edf6cd92335f280f6c451bf23dbce6bb25b385ee066361087cb0ce8c"
+    },
+    {
+      "id": "necessity",
+      "leanTheorem": "DoubleKerrSchild.double_linearInv_necessity",
+      "publicTheorem": "DoubleKerrSchildTruthGate.necessity_locked",
+      "status": "Proved outright; requires 2 != 0, H1 != 0, H2 != 0, and linear independence of k1, k2.",
+      "quotes": [
+        "For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ],
+      "paperClaimSha256": "c2a386e107ba88c03bb95e3c9985bfb23b34dd8f3df0902ec542f09392dd07d8",
+      "formalClaimSha256": "04cf4f5cc7e989acec4e49e200b30c3fb663dc8264ae376718e668078bd8ca70",
+      "correspondenceSha256": "d7d75a384f569e77e33518b0694b20760e0325b78fe41bd67bbfff38e6eaa0f1",
+      "publicTheoremSha256": "34af670e0bf9c591489a4b673fde77bd89d47ad21c57fd02ceaba025716371ee"
+    },
+    {
+      "id": "mul_linearInv_iff",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_mul_linearInv_iff",
+      "publicTheorem": "DoubleKerrSchildTruthGate.mul_linearInv_iff_locked",
+      "status": "Proved outright; biconditional under symmetric invertible eta, 2 != 0, H1 != 0, H2 != 0, and linear independence of k1, k2.",
+      "quotes": [
+        "For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ],
+      "paperClaimSha256": "a2d467fc29e4bbd40d0dd3eefdc9b85c75ee682b4a7f4056ffc05b79b4205ce3",
+      "formalClaimSha256": "9c40b252a24685796d226a0b833f69da31de4d76ac1b808ac81b4e819019e90a",
+      "correspondenceSha256": "d505122f86b644d1b0e1058e94e29d447c887bee792b43cbd0c5367b9c7ac881",
+      "publicTheoremSha256": "d115230ded149ef65270cd0e51394cd0421466b9129486c2eda1fa38ffb9d613"
+    }
+  ]
+}

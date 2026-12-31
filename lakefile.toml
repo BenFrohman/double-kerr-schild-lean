@@ -1,0 +1,15 @@
+name = "DoubleKerrSchildLean"
+version = "0.1.0"
+defaultTargets = ["DoubleKerrSchild"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.22.0"
+
+[[lean_lib]]
+name = "DoubleKerrSchild"
+
+[[lean_lib]]
+name = "TruthGate"
+roots = ["TruthGate.Semantics"]

@@ -1,0 +1,5 @@
+.lake/
+ci-bundle/
+*.olean
+*.ilean
+*.trace
