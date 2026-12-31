@@ -11,7 +11,7 @@ The Kernel certificate workflow (.github/workflows/kernel-certificate.yml) write
 - ci/setup-elan.sh: Elan v4.5.0 for Linux x86_64, verified against a SHA-256 checksum.
 - ci/lean_replay_coverage.py: shared coverage gate and live memory watchdog, SHA-256 9e9c2c7ca3d7e25983e8029137b197efecb66e1beb144a1b285c7a46bd3ca523.
 - lean4checker v4.22.0: 0531c5e62c6bbc21af6c8b4adc2a16d201bf8b65, unmodified.
-- lean4lean: 6ff169050a687a4155ab1c80e03cfdc81a31e088, unmodified, the same pin used by BenFrohman/gray-4cycle-q2-lean.
+- lean4lean: 4faf51403bc4cb35cf6666d91fc9c938ae46d3aa, unmodified; pinned by full commit following the pattern of BenFrohman/gray-4cycle-q2-lean.
 
 The Dockerfile and .devcontainer/devcontainer.json use an Ubuntu 24.04 image pinned by digest. The same commands run on Ubuntu 24.04 x86_64 with Python 3.11 or later, Git, curl and GNU time.
 
@@ -40,7 +40,7 @@ The build runs lake build and builds every declared library. Standalone audit fi
 
 ## Independent checker
 
-Upstream lean4lean has no commit pinned to Lean v4.22.0. The independent job creates a separate clone of the same commit and rebuilds the byte-identical Lean sources with Lean and Mathlib v4.30.0, using ci/lean4lean-lake-manifest.json. Only the toolchain, Mathlib requirement and dependency manifest change in that separate clone. lean4lean then replays every module and performs a fresh replay from an empty environment. The stock lean4checker job replays the v4.22.0 compiled files directly.
+Upstream lean4lean has no commit pinned to Lean v4.22.0. The independent job creates a separate clone of the same commit and rebuilds the byte-identical Lean sources with Lean and Mathlib v4.23.0, using ci/lean4lean-lake-manifest.json. Only the toolchain, Mathlib requirement and dependency manifest change in that separate clone. lean4lean then replays every module and performs a fresh replay from an empty environment. The stock lean4checker job replays the v4.22.0 compiled files directly.
 
 ```bash
 CERT_OUT="$PWD/cert-out-lean4lean" python3 ci/lean4lean_stage.py

@@ -9,7 +9,7 @@ OUT = Path(os.environ.get("CERT_OUT", "cert-out")).resolve()
 LIB = ".lake/build/lib/lean"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 CHECKER_SHA = "0531c5e62c6bbc21af6c8b4adc2a16d201bf8b65"
-L4L_SHA = "6ff169050a687a4155ab1c80e03cfdc81a31e088"
+L4L_SHA = "4faf51403bc4cb35cf6666d91fc9c938ae46d3aa"
 GATE_SHA = "9e9c2c7ca3d7e25983e8029137b197efecb66e1beb144a1b285c7a46bd3ca523"
 
 def fail(msg):
