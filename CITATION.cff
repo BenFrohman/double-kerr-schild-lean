@@ -4,9 +4,8 @@ authors:
   - family-names: Frohman
     given-names: Benjamin Stanley
     orcid: "https://orcid.org/0009-0006-7068-3718"
-title: "The Double Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse, and det g = det eta"
+title: "The Double Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of Double-Null Preservation, the Exactly Linear Inverse, and det g = det eta"
 version: 1.0.0
 date-released: 2026-12-31
 license: Apache-2.0
 repository-code: "https://github.com/BenFrohman/double-kerr-schild-lean"
-# Zenodo DOI to be assigned by SVEN / Actions upon paper generation
