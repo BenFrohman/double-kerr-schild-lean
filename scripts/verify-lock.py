@@ -77,7 +77,7 @@ print("static checks: PASS (%d entries)" % len(lock["entries"]))
 print("paper sha256: " + paper["sha256"])
 print("approval status: " + lock["approval"]["status"])
 if "--require-approval" in sys.argv:
-    if not lock["approval"]["status"].startswith("APPROVED"): die("approval-not-recorded")
+    if not lock["approval"]["status"].startswith("LOCKED"): die("approval-not-recorded")
     print("approval recorded: " + lock["approval"]["status"])
 files = subprocess.check_output(["git", "ls-files", "*.lean"]).decode().split()
 def strip(t):

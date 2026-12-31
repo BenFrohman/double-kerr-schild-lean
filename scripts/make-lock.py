@@ -41,10 +41,10 @@ lock = {
     "truthNamespace": cfg["truthNs"],
     "generatedAtCommit": commit,
     "approval": {
-        "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+        "status": "LOCKED UNDER STANDING RULE OF 2026-12-15",
         "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
         "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a "
-                "paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean "
+                "paper_claim is recorded as LOCKED once the paper is verified to match the repo's proven Lean "
                 "statements.",
         "verifiedAgainst": verified,
         "note": "The kernel certifies only that the Lean development inhabits the locked, independently "
