@@ -40,13 +40,13 @@ The build runs lake build and builds every declared library. Standalone audit fi
 
 ## Independent checker
 
-Upstream lean4lean has no commit pinned to Lean v4.22.0. The independent job creates a separate clone of the same commit and rebuilds the byte-identical Lean sources with Lean and Mathlib v4.23.0, using ci/lean4lean-lake-manifest.json. Only the toolchain, Mathlib requirement and dependency manifest change in that separate clone. lean4lean then replays every module and performs a fresh replay from an empty environment. The stock lean4checker job replays the v4.22.0 compiled files directly.
+Upstream lean4lean has no commit pinned to Lean v4.22.0. The independent job creates a separate clone of the same commit and rebuilds the byte-identical Lean sources with Lean and Mathlib v4.23.0, using ci/lean4lean-lake-manifest.json. Only the toolchain, Mathlib requirement and dependency manifest change in that separate clone. lean4lean then replays every project module individually, assuming imported modules are correct. The stock lean4checker job replays the v4.22.0 compiled files directly.
 
 ```bash
 CERT_OUT="$PWD/cert-out-lean4lean" python3 ci/lean4lean_stage.py
 ```
 
-The fresh replay includes all of Mathlib and can take several hours.
+This job does not run lean4lean --fresh: the pinned v4.23.0 lean4lean fails in that mode with "initial import (Init.Core) didn't initialize quotient module".
 
 ## Docker
 

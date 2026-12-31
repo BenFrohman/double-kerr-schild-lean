@@ -34,7 +34,7 @@ def main():
     if commits != {expected}:
         problems.append(f"artifact commits {sorted(commits)} do not equal {expected}")
     for f in ["stock/replay-coverage.log", "lean4lean/lean4lean-coverage.log",
-              "lean4lean/lean4lean-fresh-coverage.log", "stock/axiom-audit.log"]:
+              "stock/axiom-audit.log"]:
         p = d / f
         if not p.is_file() or "PASS:" not in p.read_text(errors="replace"):
             problems.append(f"{f}: missing PASS")
