@@ -5,7 +5,7 @@ Authors: Benjamin Stanley Frohman
   (ORCID 0009-0006-7068-3718; Independent Researcher, Texas, United States)
 
 Independent double-check of `VerifyAxioms.lean`: the built-in `#print axioms` command is run
-explicitly on every public theorem of the package (22 theorems).
+explicitly on every public theorem of the package (37 theorems).
 Run: lake env lean PrintAxioms.lean
 
 Prepared with AI assistance from Grok (a writing and checking aid). Benjamin Stanley
@@ -36,3 +36,18 @@ import DoubleKerrSchild
 #print axioms DoubleKerrSchild.det_double_kSchild
 #print axioms DoubleKerrSchild.double_linearInv_necessity
 #print axioms DoubleKerrSchild.double_kSchild_mul_linearInv_iff
+#print axioms DoubleKerrSchild.DoubleKSNondegenerate.of_conditions
+#print axioms DoubleKerrSchild.DoubleKSNondegenerate.of_neZero_two
+#print axioms DoubleKerrSchild.DoubleKSNondegenerate.of_charZero
+#print axioms DoubleKerrSchild.linearIndependent_pair_of_not_smul
+#print axioms DoubleKerrSchild.DoubleKSNondegenerate.of_not_smul
+#print axioms DoubleKerrSchild.double_linearInv_necessity_nd
+#print axioms DoubleKerrSchild.double_kSchild_mul_linearInv_iff_nd
+#print axioms DoubleKerrSchild.double_linearInv_necessity_charZero
+#print axioms DoubleKerrSchild.double_kSchild_mul_linearInv_iff_charZero
+#print axioms DoubleKerrSchild.minkowski2Q_isSymm
+#print axioms DoubleKerrSchild.minkowski2Q_det_isUnit
+#print axioms DoubleKerrSchild.necessity_counterexample_charTwo
+#print axioms DoubleKerrSchild.necessity_counterexample_H2_zero
+#print axioms DoubleKerrSchild.necessity_counterexample_dependent
+#print axioms DoubleKerrSchild.nulls_counterexample_nonsymm

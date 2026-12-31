@@ -4,12 +4,12 @@
   "toolchain": "leanprover/lean4:v4.22.0",
   "semantics": "TruthGate/Semantics.lean",
   "truthNamespace": "DoubleKerrSchildTruthGate",
-  "generatedAtCommit": "8066d7214a41f07ff4b2e6fc104f10017a27d41c",
+  "generatedAtCommit": "94e670f010935be4098824020a5daac6ae0c4017",
   "approval": {
     "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
     "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
     "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
-    "verifiedAgainst": "8066d7214a41f07ff4b2e6fc104f10017a27d41c",
+    "verifiedAgainst": "94e670f010935be4098824020a5daac6ae0c4017",
     "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
   },
   "standard_axioms": [
@@ -19,9 +19,9 @@
   ],
   "paper": {
     "path": "README.md",
-    "sha256": "91cfa2da072ad5b94ac783998868988c0dedef9aba392e8a56b4bdabe67c2a9e"
+    "sha256": "27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378"
   },
-  "scope": "Principal algebraic statements of DoubleKerrSchild.lean (9 entries); the remaining theorems in the CI axiom table are helper lemmas.",
+  "scope": "Principal algebraic statements of DoubleKerrSchild.lean (9 entries), the necessity statements through the non-degeneracy Prop and in characteristic zero (4 entries), and the minimality counterexamples (4 entries); the remaining theorems in the CI axiom table are helper lemmas and release lemmas.",
   "open": {
     "note": "Nothing in this repository is an open problem: it formalizes the algebraic double Kerr-Schild ansatz over an arbitrary field; no curvature, Ricci, Einstein-equation, vacuum, or spacetime claim is made."
   },
@@ -41,7 +41,7 @@
     "intended_correspondence",
     "_locked"
   ],
-  "transcriptionRegionSha256": "35d8e26c35cb18df1bece21b5fdf7b09a6e34cae8e63b1232248f01aafd34140",
+  "transcriptionRegionSha256": "5312d9e3fad1a53b77b4ca5f09be329c82060672a4ce32e36454aacec4389425",
   "entries": [
     {
       "id": "nulls",
@@ -159,6 +159,110 @@
       "formalClaimSha256": "9c40b252a24685796d226a0b833f69da31de4d76ac1b808ac81b4e819019e90a",
       "correspondenceSha256": "d505122f86b644d1b0e1058e94e29d447c887bee792b43cbd0c5367b9c7ac881",
       "publicTheoremSha256": "d115230ded149ef65270cd0e51394cd0421466b9129486c2eda1fa38ffb9d613"
+    },
+    {
+      "id": "necessity_nd",
+      "leanTheorem": "DoubleKerrSchild.double_linearInv_necessity_nd",
+      "publicTheorem": "DoubleKerrSchildTruthGate.necessity_nd_locked",
+      "status": "Proved outright from double_linearInv_necessity; the non-degeneracy Prop is an explicit hypothesis.",
+      "quotes": [
+        "For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ],
+      "paperClaimSha256": "c80d16bb4905b80d8ae1d599d6aa04785581b74e9393f7db2ef1de54a86f29d9",
+      "formalClaimSha256": "62571e642c1a0c6362638a1bead2ce4367add2b946e97de478c1e5e3b3f188c9",
+      "correspondenceSha256": "943f0a6fc29b42ae97a395c1e5c3d0c5eac8220e8edabdcb9eb54c69a659f57a",
+      "publicTheoremSha256": "7efd99f2902b2b445f769e7948a8e2f6fa0f1d0ebd2db283d440fd86438fc31b"
+    },
+    {
+      "id": "iff_nd",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_mul_linearInv_iff_nd",
+      "publicTheorem": "DoubleKerrSchildTruthGate.iff_nd_locked",
+      "status": "Proved outright; the non-degeneracy Prop is an explicit hypothesis.",
+      "quotes": [
+        "For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ],
+      "paperClaimSha256": "8c977a4e4e620ff12c58166bf5fdd2667d7fad6013814df287eb0132d1561918",
+      "formalClaimSha256": "1e591a1c9b61b8cabb90806a99bd1cfafdd2a5995af04b6e28f8e9c2b964b8c7",
+      "correspondenceSha256": "3d3e2edf2bb709a4a5d1b9358d2315547077f90b6ca18210ef2fbe4be77d0ab4",
+      "publicTheoremSha256": "1d69149b5f7e2c8bab20b95a59ea7f5968fab12f589184af570d73114e6a381b"
+    },
+    {
+      "id": "necessity_charZero",
+      "leanTheorem": "DoubleKerrSchild.double_linearInv_necessity_charZero",
+      "publicTheorem": "DoubleKerrSchildTruthGate.necessity_charZero_locked",
+      "status": "Proved outright; characteristic zero releases 2 != 0.",
+      "quotes": [
+        "In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ],
+      "paperClaimSha256": "635c24379a633c170e4853727dec2450e67aab02db8fc49c99c1bcf05178d660",
+      "formalClaimSha256": "2367019fee6f557c9cc6d8ed469817ad91d34def0b8e9e83ef1ab54f294a72ee",
+      "correspondenceSha256": "8d6636ec6ec1672fee08cdcae606e4a06d0f856224ef51bad1d068c8c1b024f1",
+      "publicTheoremSha256": "d6b6942bb3ad6133e37fb1c050d58d4a54d203448f41cebb1ff12820a426105f"
+    },
+    {
+      "id": "iff_charZero",
+      "leanTheorem": "DoubleKerrSchild.double_kSchild_mul_linearInv_iff_charZero",
+      "publicTheorem": "DoubleKerrSchildTruthGate.iff_charZero_locked",
+      "status": "Proved outright; characteristic zero releases 2 != 0.",
+      "quotes": [
+        "In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ],
+      "paperClaimSha256": "ee5ee5b18f2198cad79e622cf83178de231b6943656bf02985fb0a41371376bd",
+      "formalClaimSha256": "3fc018924a0716f335f085063a89f9e2b384ad84e2fe8617c05a4080caeadb54",
+      "correspondenceSha256": "6ebc8cc0e6cbe3ce865c035d7320fb830b9c52980188a6fb9ae5fe075dbfb1c1",
+      "publicTheoremSha256": "2b52ef31f233754ccc0d7aad08722d9ea2ef8cb94fb568a7d1ef361b5f8da873"
+    },
+    {
+      "id": "counter_charTwo",
+      "leanTheorem": "DoubleKerrSchild.necessity_counterexample_charTwo",
+      "publicTheorem": "DoubleKerrSchildTruthGate.counter_charTwo_locked",
+      "status": "Counterexample: 2 != 0 cannot be dropped.",
+      "quotes": [
+        "Over ZMod 2, with η = 1, H1 = H2 = 1, k1 = (1, 0) and k2 = (0, 1), the inverse equation holds although k1 is not η-null, and 2 = 0."
+      ],
+      "paperClaimSha256": "3f2ce96f89cb00573c8d6ab449e3afbf0e747435ab3def00c4b194efdc6ee95f",
+      "formalClaimSha256": "feb2c1353dda8010b7a4b5b6a50f1ecf180454aaa2403bd2f1b01c6ecfc4a7aa",
+      "correspondenceSha256": "060e74c8effddf6bd319c666fc8d484400f0ad480fec6254b148103864709fde",
+      "publicTheoremSha256": "9ba1904aa3b523363c9416fdec92b10606b0d5791391ffad2f0adae4bb39588c"
+    },
+    {
+      "id": "counter_H2_zero",
+      "leanTheorem": "DoubleKerrSchild.necessity_counterexample_H2_zero",
+      "publicTheorem": "DoubleKerrSchildTruthGate.counter_H2_zero_locked",
+      "status": "Counterexample: H2 != 0 cannot be dropped.",
+      "quotes": [
+        "Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = 0, k1 = (1, 1) and k2 = (1, 0), the inverse equation holds although k2 is not η-null."
+      ],
+      "paperClaimSha256": "491b0491031727789a9e8ca2b8058cb92cfa27be2f828a3c2d4e531fed917c1b",
+      "formalClaimSha256": "bbca6986598d167720b066c4388b2cab3f1568f3d4b54d94d230937b275ee27d",
+      "correspondenceSha256": "4e4111ee5d4ead9616d96404ff307e9c5f2f6076d583b16c6b77e9ec4a89c21f",
+      "publicTheoremSha256": "1b760adeccea854e857f8b52037201ba2238ff579018ff791d1a1cdd0115f8af"
+    },
+    {
+      "id": "counter_dependent",
+      "leanTheorem": "DoubleKerrSchild.necessity_counterexample_dependent",
+      "publicTheorem": "DoubleKerrSchildTruthGate.counter_dependent_locked",
+      "status": "Counterexample: linear independence cannot be dropped.",
+      "quotes": [
+        "Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = -1 and k1 = k2 = (1, 0), the inverse equation holds although k1 is not η-null."
+      ],
+      "paperClaimSha256": "f5f0df403f60f53ed90dc1909c20258e0559f77797ddfa82cb3b38a1d9db2a8d",
+      "formalClaimSha256": "7e1a0c3316e0ddc87af1be3a45ea5262a65f205380e0720d32e68974923c819c",
+      "correspondenceSha256": "3dc70ad1dd38c443ec4493492cf8a57697d984de4807482b5a0e82cafe0b158d",
+      "publicTheoremSha256": "54f71008247589f26a8dd42b1b1f444195d39dcf97a99cf15659423870e16806"
+    },
+    {
+      "id": "counter_nonsymm",
+      "leanTheorem": "DoubleKerrSchild.nulls_counterexample_nonsymm",
+      "publicTheorem": "DoubleKerrSchildTruthGate.counter_nonsymm_locked",
+      "status": "Counterexample: symmetry of eta cannot be dropped from double_kSchild_nulls.",
+      "quotes": [
+        "Over ℚ, with η = [[0, 1], [0, 0]], H1 = H2 = 1, k1 = (0, 1) and k2 = (1, 0), k1 and k2 are η-null and η(k1, k2) = 0, but η is not symmetric and k2 is not g-null."
+      ],
+      "paperClaimSha256": "0c49e589c23feabe4dc3d209e3f9c6e03b962b26723e7cb6c2969d503c952d9e",
+      "formalClaimSha256": "91390eda557d89b1a80e6cf798638d70974255c7b10e9c06841a627c3872f1d5",
+      "correspondenceSha256": "d8738cfb8d235b47e324268768c5e59d88ce22a1f3369bcc3ee954f275439ff2",
+      "publicTheoremSha256": "15a47f439ad8cafc45a4fce50a950e85d80ec29979cedba77049c251e54c8dec"
     }
   ]
 }

@@ -20,7 +20,7 @@
     "intended_correspondence",
     "_locked"
   ],
-  "scope": "Principal algebraic statements of DoubleKerrSchild.lean (9 entries); the remaining theorems in the CI axiom table are helper lemmas.",
+  "scope": "Principal algebraic statements of DoubleKerrSchild.lean (9 entries), the necessity statements through the non-degeneracy Prop and in characteristic zero (4 entries), and the minimality counterexamples (4 entries); the remaining theorems in the CI axiom table are helper lemmas and release lemmas.",
   "open": {
     "note": "Nothing in this repository is an open problem: it formalizes the algebraic double Kerr-Schild ansatz over an arbitrary field; no curvature, Ricci, Einstein-equation, vacuum, or spacetime claim is made."
   },
@@ -95,6 +95,70 @@
       "note": "Proved outright; biconditional under symmetric invertible eta, 2 != 0, H1 != 0, H2 != 0, and linear independence of k1, k2.",
       "quotes": [
         "For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ]
+    },
+    {
+      "id": "necessity_nd",
+      "lean": "DoubleKerrSchild.double_linearInv_necessity_nd",
+      "note": "Proved outright from double_linearInv_necessity; the non-degeneracy Prop is an explicit hypothesis.",
+      "quotes": [
+        "For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ]
+    },
+    {
+      "id": "iff_nd",
+      "lean": "DoubleKerrSchild.double_kSchild_mul_linearInv_iff_nd",
+      "note": "Proved outright; the non-degeneracy Prop is an explicit hypothesis.",
+      "quotes": [
+        "For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ]
+    },
+    {
+      "id": "necessity_charZero",
+      "lean": "DoubleKerrSchild.double_linearInv_necessity_charZero",
+      "note": "Proved outright; characteristic zero releases 2 != 0.",
+      "quotes": [
+        "In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ]
+    },
+    {
+      "id": "iff_charZero",
+      "lean": "DoubleKerrSchild.double_kSchild_mul_linearInv_iff_charZero",
+      "note": "Proved outright; characteristic zero releases 2 != 0.",
+      "quotes": [
+        "In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0."
+      ]
+    },
+    {
+      "id": "counter_charTwo",
+      "lean": "DoubleKerrSchild.necessity_counterexample_charTwo",
+      "note": "Counterexample: 2 != 0 cannot be dropped.",
+      "quotes": [
+        "Over ZMod 2, with η = 1, H1 = H2 = 1, k1 = (1, 0) and k2 = (0, 1), the inverse equation holds although k1 is not η-null, and 2 = 0."
+      ]
+    },
+    {
+      "id": "counter_H2_zero",
+      "lean": "DoubleKerrSchild.necessity_counterexample_H2_zero",
+      "note": "Counterexample: H2 != 0 cannot be dropped.",
+      "quotes": [
+        "Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = 0, k1 = (1, 1) and k2 = (1, 0), the inverse equation holds although k2 is not η-null."
+      ]
+    },
+    {
+      "id": "counter_dependent",
+      "lean": "DoubleKerrSchild.necessity_counterexample_dependent",
+      "note": "Counterexample: linear independence cannot be dropped.",
+      "quotes": [
+        "Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = -1 and k1 = k2 = (1, 0), the inverse equation holds although k1 is not η-null."
+      ]
+    },
+    {
+      "id": "counter_nonsymm",
+      "lean": "DoubleKerrSchild.nulls_counterexample_nonsymm",
+      "note": "Counterexample: symmetry of eta cannot be dropped from double_kSchild_nulls.",
+      "quotes": [
+        "Over ℚ, with η = [[0, 1], [0, 0]], H1 = H2 = 1, k1 = (0, 1) and k2 = (1, 0), k1 and k2 are η-null and η(k1, k2) = 0, but η is not symmetric and k2 is not g-null."
       ]
     }
   ]
