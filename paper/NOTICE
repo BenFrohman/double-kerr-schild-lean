@@ -1,0 +1,14 @@
+The Double Kerr-Schild Ansatz over an Arbitrary Field:
+A Kernel-Certified Lean 4 Formalization of Double-Null Preservation, the Exactly Linear Inverse, and det g = det eta
+
+Copyright (c) 2026 Benjamin Stanley Frohman (ORCID: https://orcid.org/0009-0006-7068-3718)
+Sole author: Benjamin Stanley Frohman
+
+All files in this paper/ directory are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+SPDX-License-Identifier: CC-BY-4.0
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+The code outside paper/ remains licensed under the Apache License, Version 2.0 (see ../LICENSE
+and ../NOTICE).

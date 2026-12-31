@@ -11,14 +11,14 @@ import Mathlib
 import DoubleKerrSchild
 
 /-!
-# Truth Gate: the semantics lock for README.md
+# Truth Gate: the semantics lock for paper/paper.tex
 
 Each lock entry `<id>` has `paper_claim_<id>`, an independent transcription written in Mathlib
 vocabulary only (matrices, `mulVec`, `dotProduct`, `vecMulVec`, `det`, matrix inverse,
 `IsSymm`, `IsUnit`, `LinearIndependent`): the double Kerr-Schild matrix, the lowered covectors,
 the bilinear form, and the candidate linear inverse are all written out directly and never refer
 to the development's constants (`doubleKSchild`, `doubleLinearInv`, `lower`, `raise`, `form`,
-`IsNull`, `IsOrthogonal`). Its doc comment carries the verbatim quote from `README.md`, the
+`IsNull`, `IsOrthogonal`). Its doc comment carries the verbatim quote from `paper/paper.tex`, the
 document path, and its sha256. `formal_claim_<id>` is the type of the Lean theorem.
 `intended_correspondence_<id>` is proved in both directions by unfolding the development's
 definitions (never `Iff.rfl`). The public theorem `<id>_locked` is obtained only as
@@ -36,8 +36,8 @@ open Matrix
 -- BEGIN PAPER TRANSCRIPTION
 
 /-- Double-null and mutual-orthogonality preservation under symmetric η.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "If η is symmetric, k1 and k2 are η-null, and η(k1, k2) = 0, then k1 and k2 are g-null and g-orthogonal." -/
 def paper_claim_nulls : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F]
@@ -54,8 +54,8 @@ def paper_claim_nulls : Prop :=
       (2 * H2) • vecMulVec (η *ᵥ k2) (η *ᵥ k2)) *ᵥ k2) = 0
 
 /-- Exact product expansion without nullness or orthogonality.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η and arbitrary H1, H2, k1, k2 (no nullness or orthogonality assumed): g * g_lin equals 1 minus the four rank-1 remainder terms proportional to η(k1, k1), η(k1, k2), η(k1, k2), and η(k2, k2)." -/
 def paper_claim_mul_linearInv_general : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -71,8 +71,8 @@ def paper_claim_mul_linearInv_general : Prop :=
       - ((2 * H2) * (2 * H2) * (k2 ⬝ᵥ (η *ᵥ k2))) • vecMulVec (η *ᵥ k2) k2
 
 /-- Exact linear inverse (right).
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g * g_lin = 1." -/
 def paper_claim_mul_linearInv : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -86,8 +86,8 @@ def paper_claim_mul_linearInv : Prop :=
     (η⁻¹ - (2 * H1) • vecMulVec k1 k1 - (2 * H2) • vecMulVec k2 k2) = 1
 
 /-- Exact linear inverse (left).
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g_lin * g = 1." -/
 def paper_claim_linearInv_mul : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -101,8 +101,8 @@ def paper_claim_linearInv_mul : Prop :=
       (2 * H2) • vecMulVec (η *ᵥ k2) (η *ᵥ k2)) = 1
 
 /-- Invertibility of the double Kerr-Schild matrix.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: det g is a unit." -/
 def paper_claim_det_isUnit : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -115,8 +115,8 @@ def paper_claim_det_isUnit : Prop :=
       (2 * H2) • vecMulVec (η *ᵥ k2) (η *ᵥ k2)).det
 
 /-- Exact linear inverse via Matrix.inv.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g⁻¹ = η⁻¹ - 2 H1 k1 k1ᵀ - 2 H2 k2 k2ᵀ." -/
 def paper_claim_inv_exact : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -130,8 +130,8 @@ def paper_claim_inv_exact : Prop :=
     η⁻¹ - (2 * H1) • vecMulVec k1 k1 - (2 * H2) • vecMulVec k2 k2
 
 /-- Determinant identity det g = det η (symmetry not required).
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For invertible η (symmetry not required) with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: det g = det η." -/
 def paper_claim_det_eq : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -144,8 +144,8 @@ def paper_claim_det_eq : Prop :=
       (2 * H2) • vecMulVec (η *ᵥ k2) (η *ᵥ k2)).det = η.det
 
 /-- Necessity of the null and orthogonality hypotheses.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0." -/
 def paper_claim_necessity : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -159,8 +159,8 @@ def paper_claim_necessity : Prop :=
     k1 ⬝ᵥ (η *ᵥ k1) = 0 ∧ k2 ⬝ᵥ (η *ᵥ k2) = 0 ∧ k1 ⬝ᵥ (η *ᵥ k2) = 0
 
 /-- Biconditional characterization of the linear inverse.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0." -/
 def paper_claim_mul_linearInv_iff : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -174,8 +174,8 @@ def paper_claim_mul_linearInv_iff : Prop :=
     k1 ⬝ᵥ (η *ᵥ k1) = 0 ∧ k2 ⬝ᵥ (η *ᵥ k2) = 0 ∧ k1 ⬝ᵥ (η *ᵥ k2) = 0)
 
 /-- Necessity through the non-degeneracy conditions.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0." -/
 def paper_claim_necessity_nd : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -187,8 +187,8 @@ def paper_claim_necessity_nd : Prop :=
     k1 ⬝ᵥ (η *ᵥ k1) = 0 ∧ k2 ⬝ᵥ (η *ᵥ k2) = 0 ∧ k1 ⬝ᵥ (η *ᵥ k2) = 0
 
 /-- Biconditional through the non-degeneracy conditions.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0." -/
 def paper_claim_iff_nd : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F]
@@ -200,8 +200,8 @@ def paper_claim_iff_nd : Prop :=
       k1 ⬝ᵥ (η *ᵥ k1) = 0 ∧ k2 ⬝ᵥ (η *ᵥ k2) = 0 ∧ k1 ⬝ᵥ (η *ᵥ k2) = 0)
 
 /-- Necessity in characteristic zero.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0." -/
 def paper_claim_necessity_charZero : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] [CharZero F]
@@ -213,8 +213,8 @@ def paper_claim_necessity_charZero : Prop :=
     k1 ⬝ᵥ (η *ᵥ k1) = 0 ∧ k2 ⬝ᵥ (η *ᵥ k2) = 0 ∧ k1 ⬝ᵥ (η *ᵥ k2) = 0
 
 /-- Biconditional in characteristic zero.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0." -/
 def paper_claim_iff_charZero : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] [CharZero F]
@@ -226,8 +226,8 @@ def paper_claim_iff_charZero : Prop :=
       k1 ⬝ᵥ (η *ᵥ k1) = 0 ∧ k2 ⬝ᵥ (η *ᵥ k2) = 0 ∧ k1 ⬝ᵥ (η *ᵥ k2) = 0)
 
 /-- Counterexample in characteristic 2.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "Over ZMod 2, with η = 1, H1 = H2 = 1, k1 = (1, 0) and k2 = (0, 1), the inverse equation holds although k1 is not η-null, and 2 = 0." -/
 def paper_claim_counter_charTwo : Prop :=
   (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)).IsSymm ∧
@@ -247,8 +247,8 @@ def paper_claim_counter_charTwo : Prop :=
 
 
 /-- Counterexample with H2 = 0.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = 0, k1 = (1, 1) and k2 = (1, 0), the inverse equation holds although k2 is not η-null." -/
 def paper_claim_counter_H2_zero : Prop :=
   (!![(-1 : ℚ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ).IsSymm ∧ IsUnit (!![(-1 : ℚ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ).det ∧ (2 : ℚ) ≠ 0 ∧ (1 : ℚ) ≠ 0 ∧
@@ -258,8 +258,8 @@ def paper_claim_counter_H2_zero : Prop :=
   ¬ ((![(1 : ℚ), 0]) ⬝ᵥ ((!![(-1 : ℚ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) *ᵥ (![(1 : ℚ), 0])) = 0)
 
 /-- Counterexample with equal vectors.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = -1 and k1 = k2 = (1, 0), the inverse equation holds although k1 is not η-null." -/
 def paper_claim_counter_dependent : Prop :=
   (!![(-1 : ℚ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ).IsSymm ∧ IsUnit (!![(-1 : ℚ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ).det ∧ (2 : ℚ) ≠ 0 ∧ (1 : ℚ) ≠ 0 ∧ (-1 : ℚ) ≠ 0 ∧
@@ -268,8 +268,8 @@ def paper_claim_counter_dependent : Prop :=
   ¬ ((![(1 : ℚ), 0]) ⬝ᵥ ((!![(-1 : ℚ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) *ᵥ (![(1 : ℚ), 0])) = 0)
 
 /-- Counterexample with a non-symmetric background.
-@paper: README.md
-@sha256: 27ea77b256619b8f1f7a430a351d81d8d590233d504677f17e430eb43af9b378
+@paper: paper/paper.tex
+@sha256: 05ea247b9e194c78342eb1bc8b0de99217be63d555fe23242c0e6900d164cf83
 @quote: "Over ℚ, with η = [[0, 1], [0, 0]], H1 = H2 = 1, k1 = (0, 1) and k2 = (1, 0), k1 and k2 are η-null and η(k1, k2) = 0, but η is not symmetric and k2 is not g-null." -/
 def paper_claim_counter_nonsymm : Prop :=
   ¬ (!![(0 : ℚ), 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℚ).IsSymm ∧

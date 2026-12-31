@@ -1,0 +1,1046 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\let\savedrm\rmdefault
+\let\savedsf\sfdefault
+\let\savedtt\ttdefault
+\let\savedencoding\encodingdefault
+\let\savedfamily\familydefault
+\usepackage{fontspec}
+\newfontfamily\quotefont[Ligatures=NoCommon]{DejaVu Sans Mono}
+\makeatletter
+\begingroup
+\catcode13=13
+\long\gdef\lockedquoteread#1^^M{#1\par\endgroup}
+\gdef\lockedquotestart#1^^M{\lockedquoteread}
+\endgroup
+\newenvironment{lockedquote}
+{\par\begingroup\small\quotefont\raggedright\frenchspacing\noindent\catcode13=13 \let\do\@makeother\dospecials\catcode32=10 \lockedquotestart}
+{}
+\makeatother
+\let\rmdefault\savedrm
+\let\sfdefault\savedsf
+\let\ttdefault\savedtt
+\let\encodingdefault\savedencoding
+\let\familydefault\savedfamily
+\normalfont
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Double Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of Double-Null Preservation, the Exactly Linear Inverse, and det g = det eta},pdfauthor={Benjamin Stanley Frohman},pdfsubject={Algebraic double Kerr-Schild identities formalized in Lean 4 (BenFrohman/double-kerr-schild-lean, commit d4b690f)},pdfkeywords={double Kerr-Schild ansatz, Lean 4, Mathlib, formal verification, matrix determinant lemma}}
+\usepackage{xurl}
+\emergencystretch=4em
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\kk}{\texttt}
+\newcommand{\F}{F}
+\newcommand{\T}{^{\mathsf{T}}}
+\newcommand{\glin}{g_{\mathrm{lin}}}
+
+\title{The Double Kerr--Schild Ansatz over an Arbitrary Field:\\
+A Kernel-Certified Lean~4 Formalization of Double-Null Preservation,\\
+the Exactly Linear Inverse, and $\det g = \det \eta$}
+\author{Benjamin Stanley Frohman\\
+Independent Researcher, Texas, United States\\
+ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}}
+\date{December 31, 2026}
+
+
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe a Lean~4 formalization of the algebraic double Kerr--Schild ansatz
+\[
+  g = \eta + 2H_1\,(\eta k_1)(\eta k_1)\T + 2H_2\,(\eta k_2)(\eta k_2)\T
+\]
+over an arbitrary field $\F$ and a finite index type, together with the candidate linear inverse
+$\glin = \eta^{-1} - 2H_1\,k_1k_1\T - 2H_2\,k_2k_2\T$.
+The development proves, with every hypothesis explicit in each statement: preservation of
+$\eta$-nullness of $k_1$ and $k_2$ and of $\eta$-orthogonality of $k_1$ and $k_2$ when $\eta$ is
+symmetric; an exact expansion of $g\,\glin$ with no nullness or orthogonality assumed; the exact
+linear inverse $g\,\glin = \glin\,g = 1$ and $g^{-1} = \glin$ when $\eta$ is symmetric and
+invertible and $k_1, k_2$ are $\eta$-null and $\eta$-orthogonal; the determinant identity
+$\det g = \det \eta$ for invertible $\eta$ (symmetry not required) under the same nullness and
+orthogonality hypotheses, by two applications of the rank-1 determinant lemma; and the necessity
+of the nullness and orthogonality hypotheses for $g\,\glin = 1$ when, in addition, $2 \neq 0$ in
+$\F$, $H_1 \neq 0$, $H_2 \neq 0$, and $k_1, k_2$ are linearly independent. These four conditions are collected in the named proposition \texttt{DoubleKSNondegenerate}.
+The paper also states the necessity and biconditional theorems through this proposition and in
+characteristic zero. Four formally proved
+counterexamples show that the conditions $2 \neq 0$ in $\F$, $H_2 \neq 0$, and linear independence
+cannot be dropped individually from the necessity theorem, and that symmetry of $\eta$ cannot be
+dropped from the preservation theorem. The repository
+\texttt{BenFrohman/\allowbreak double-kerr-schild-lean} at commit \texttt{d4b690f} contains 37 theorems, with no
+\texttt{sorry}, and every theorem depends only on the standard axioms \texttt{propext},
+\texttt{Classical\allowbreak .choice} and \texttt{Quot\allowbreak .sound}. All results are algebraic identities of matrices.
+\end{abstract}
+
+\noindent\textbf{Keywords:} double Kerr--Schild ansatz; Lean~4; Mathlib; formal verification; matrix determinant lemma; linear algebra over fields.
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $\F$ be a field, let $n$ be a finite index type, and let $\eta$ be an $n \times n$ matrix over
+$\F$. For vectors $k_1, k_2 \in \F^n$ and scalars $H_1, H_2 \in \F$, the double Kerr--Schild
+matrix is
+\begin{equation}
+\label{eq:dks}
+  g \;=\; \eta + 2H_1\,(\eta k_1)(\eta k_1)\T + 2H_2\,(\eta k_2)(\eta k_2)\T ,
+\end{equation}
+and the candidate linear inverse is
+\begin{equation}
+\label{eq:glin}
+  \glin \;=\; \eta^{-1} - 2H_1\,k_1k_1\T - 2H_2\,k_2k_2\T .
+\end{equation}
+This paper reports the Lean~4 formalization of the algebraic identities satisfied by
+\eqref{eq:dks} and \eqref{eq:glin}. It extends the single Kerr--Schild formalization
+\cite{frohman2026ks}.
+
+The formalization is purely linear algebra, carried out with \texttt{Mathlib\allowbreak .Data\allowbreak .Matrix}. The
+seventeen quoted statements below are all the statements locked by the repository's semantics lock
+(\texttt{TruthGate/Semantics.\allowbreak{}lean}); each is quoted in the wording of Appendix~\ref{app:verbatim}, against which
+these statements are locked, and each hypothesis of the Lean statement is listed with it. Appendix~\ref{app:lean}
+reproduces the corresponding Lean statements verbatim. Section
+\ref{sec:helpers} lists the helper lemmas. Section~\ref{sec:repro} gives the reproducibility
+data.
+
+\paragraph{Notation.}
+Write $\eta(v, w) = v\T \eta w$ for the bilinear form of $\eta$. A vector $k$ is
+\emph{$\eta$-null} if $\eta(k, k) = 0$, and $k_1, k_2$ are \emph{$\eta$-orthogonal} if
+$\eta(k_1, k_2) = 0$. The same terminology is used with $g$ in place of $\eta$. We call $\eta$
+\emph{invertible} when $\det \eta$ is a unit of $\F$ (equivalently, since $\F$ is a field, when
+$\det \eta \neq 0$).
+
+\section{Setting in Lean}
+\label{sec:setting}
+
+The development works over \verb|[Field F]| with \verb|[Fintype n]|, and, where inverses occur,\linebreak 
+\verb|[DecidableEq n]|. The definitions, in the namespace \texttt{DoubleKerrSchild}, are:
+\begin{itemize}
+  \item \texttt{lower} $\eta\, v = \eta v$, the lowered covector;
+  \item \texttt{form} $\eta\, v\, w = v\T \eta w$, the bilinear form $\eta(v, w)$;
+  \item \texttt{IsNull} $\eta\, k$, meaning $\eta(k, k) = 0$;
+  \item \texttt{IsOrthogonal} $\eta\, k_1\, k_2$, meaning $\eta(k_1, k_2) = 0$;
+  \item \texttt{doubleKSchild} $\eta\, H_1\, H_2\, k_1\, k_2$, the matrix $g$ of \eqref{eq:dks};
+  \item \texttt{raise} $\eta\, w = \eta^{-1} w$;
+  \item \texttt{doubleLinearInv} $\eta\, H_1\, H_2\, k_1\, k_2$, the matrix $\glin$ of \eqref{eq:glin}.
+\end{itemize}
+Symmetry of $\eta$ is the Mathlib predicate \verb|Matrix.IsSymm|, and invertibility is
+\verb|IsUnit| $\eta$.\verb|det|. Linear independence of the pair $k_1, k_2$ is
+\verb|LinearIndependent F ![k1, k2]|.
+
+\section{Double-null and mutual-orthogonality preservation}
+\label{sec:nulls}
+
+\begin{theorem}[\texttt{double\_\allowbreak kSchild\_\allowbreak nulls}]
+\label{thm:nulls}
+``If $\eta$ is symmetric, $k_1$ and $k_2$ are $\eta$-null, and $\eta(k_1, k_2) = 0$, then $k_1$ and
+$k_2$ are $g$-null and $g$-orthogonal.''
+
+In Lean, the hypotheses are \texttt{h$\eta$ : $\eta$.IsSymm}, \texttt{hk1 : IsNull $\eta$ k1},
+\texttt{hk2 : IsNull $\eta$ k2} and \texttt{horth : IsOrthogonal $\eta$ k1 k2}, and the conclusion is
+\[
+  \texttt{IsNull}\ g\ k_1 \;\wedge\; \texttt{IsNull}\ g\ k_2 \;\wedge\; \texttt{IsOrthogonal}\ g\ k_1\ k_2 ,
+\]
+where $g = \texttt{doubleKSchild}\ \eta\ H_1\ H_2\ k_1\ k_2$.
+\end{theorem}
+
+The symmetry hypothesis is used for $g(k_2, k_2) = 0$: the expansion of $g(k_2, k_2)$ contains
+the term $2H_1\,\eta(k_2, k_1)^2$, and the hypothesis $\eta(k_1, k_2) = 0$ gives
+$\eta(k_2, k_1) = 0$ through symmetry of $\eta$. The proof goes through two auxiliary identities:
+\texttt{double\_\allowbreak kSchild\_\allowbreak mulVec\_\allowbreak k1}, which gives $g k_1 = \eta k_1$ from $\eta$-nullness of $k_1$ and
+$\eta$-orthogonality of $k_1, k_2$, and
+\texttt{double\_\allowbreak kSchild\_\allowbreak mulVec\_\allowbreak k2}, which gives $g k_2 = \eta k_2$ from symmetry of $\eta$,
+$\eta$-nullness of $k_2$ and $\eta$-orthogonality of $k_1, k_2$.
+
+Thus \texttt{double\_\allowbreak{}kSchild\_\allowbreak{}mulVec\_\allowbreak{}k1} requires only $k_1$ $\eta$-null and $k_1, k_2$ $\eta$-orthogonal;
+it does not require symmetry of $\eta$.
+
+\section{The exact linear inverse}
+\label{sec:inverse}
+
+\begin{theorem}[\texttt{double\_\allowbreak kSchild\_\allowbreak mul\_\allowbreak linearInv\_\allowbreak general}]
+\label{thm:general}
+``For symmetric invertible $\eta$ and arbitrary $H_1$, $H_2$, $k_1$, $k_2$ (no nullness or
+orthogonality assumed): $g * \glin$ equals $1$ minus the four rank-1 remainder terms
+proportional to $\eta(k_1, k_1)$, $\eta(k_1, k_2)$, $\eta(k_1, k_2)$, and $\eta(k_2, k_2)$.''
+
+The hypotheses are \texttt{h$\eta$ : $\eta$.IsSymm} and \texttt{hdet : IsUnit $\eta$.det}. The conclusion is
+\begin{align*}
+  g\,\glin \;=\; 1
+  &- \bigl((2H_1)(2H_1)\,\eta(k_1,k_1)\bigr)\,(\eta k_1)\,k_1\T \\
+  &- \bigl((2H_1)(2H_2)\,\eta(k_1,k_2)\bigr)\,(\eta k_1)\,k_2\T \\
+  &- \bigl((2H_2)(2H_1)\,\eta(k_1,k_2)\bigr)\,(\eta k_2)\,k_1\T \\
+  &- \bigl((2H_2)(2H_2)\,\eta(k_2,k_2)\bigr)\,(\eta k_2)\,k_2\T .
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[\texttt{double\_\allowbreak kSchild\_\allowbreak mul\_\allowbreak linearInv}]
+\label{thm:right}
+``For symmetric invertible $\eta$ with $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and
+$\eta(k_1, k_2) = 0$: $g * \glin = 1$.''
+
+The hypotheses are \texttt{h$\eta$ : $\eta$.IsSymm}, \texttt{hdet : IsUnit $\eta$.det}, \texttt{hk1 : IsNull $\eta$ k1},
+\texttt{hk2 : IsNull $\eta$ k2} and \texttt{horth : IsOrthogonal $\eta$ k1 k2}. The proof substitutes these
+three vanishing conditions into Theorem~\ref{thm:general}.
+\end{theorem}
+
+The following three statements are corollaries of Theorem~\ref{thm:right}, and each carries the
+same five hypotheses.
+
+\begin{corollary}[\texttt{doubleLinearInv\_\allowbreak mul\_\allowbreak double\_\allowbreak kSchild}]
+\label{cor:left}
+``For symmetric invertible $\eta$ with $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and
+$\eta(k_1, k_2) = 0$: $\glin * g = 1$.''
+It follows from Theorem~\ref{thm:right} by \texttt{Matrix\allowbreak .mul\_\allowbreak eq\_\allowbreak one\_\allowbreak comm}.
+\end{corollary}
+
+\begin{corollary}[\texttt{double\_\allowbreak kSchild\_\allowbreak det\_\allowbreak isUnit}]
+\label{cor:detunit}
+``For symmetric invertible $\eta$ with $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and
+$\eta(k_1, k_2) = 0$: $\det g$ is a unit.''
+It follows from Theorem~\ref{thm:right} by \texttt{Matrix\allowbreak .isUnit\_\allowbreak det\_\allowbreak of\_\allowbreak right\_\allowbreak inverse}.
+\end{corollary}
+
+\begin{corollary}[\texttt{double\_\allowbreak kSchild\_\allowbreak inv}]
+\label{cor:inv}
+``For symmetric invertible $\eta$ with $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and
+$\eta(k_1, k_2) = 0$: $g^{-1} = \eta^{-1} - 2H_1\,k_1k_1\T - 2H_2\,k_2k_2\T$.''
+It follows from Theorem~\ref{thm:right} by \texttt{Matrix\allowbreak .inv\_\allowbreak eq\_\allowbreak right\_\allowbreak inv}.
+\end{corollary}
+
+\section{The determinant identity}
+\label{sec:det}
+
+\begin{theorem}[\texttt{det\_\allowbreak double\_\allowbreak kSchild}]
+\label{thm:det}
+``For invertible $\eta$ (symmetry not required) with $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$,
+and $\eta(k_1, k_2) = 0$: $\det g = \det \eta$.''
+
+The hypotheses are \texttt{hdet : IsUnit $\eta$.det}, \texttt{hk1 : IsNull $\eta$ k1},
+\texttt{hk2 : IsNull $\eta$ k2} and \texttt{horth : IsOrthogonal $\eta$ k1 k2}. There is no symmetry
+hypothesis.
+\end{theorem}
+
+The proof applies the rank-1 matrix determinant lemma twice, through the private lemma
+\texttt{det\_\allowbreak add\_\allowbreak rank1\_\allowbreak helper}, which states that
+$(A + uv\T).\det = A.\det \cdot (1 + v \cdot (A^{-1}u))$ when $\det A$ is a unit. Set
+$g_1 = \eta + 2H_1\,(\eta k_1)(\eta k_1)\T$. The first application gives
+$\det g_1 = \det \eta$, because the correction factor is $1 + 2H_1\,\eta(k_1, k_1) = 1$; in
+particular $\det g_1$ is a unit. The second application gives
+$\det g = \det g_1 \cdot \bigl(1 + (\eta k_2)\T g_1^{-1} (2H_2\,\eta k_2)\bigr)$. Here
+$g_1^{-1}(\eta k_2) = k_2 - c\,k_1$ with $c = 2H_1\,(\eta k_1)\cdot k_2$, so the correction is
+$2H_2\bigl(\eta(k_2,k_2) - c\,\eta(k_2,k_1)\bigr)$. The term $\eta(k_2, k_2)$ vanishes by
+$\eta$-nullness of $k_2$. The term $\eta(k_2, k_1)$ equals $(\eta k_1) \cdot k_2$, which vanishes
+by $\eta$-orthogonality of $k_1, k_2$. Hence $\det g = \det g_1 = \det \eta$. Symmetry of $\eta$
+is not used at any step.
+
+\section{Necessity of the nullness and orthogonality hypotheses}
+\label{sec:necessity}
+
+\begin{theorem}[\texttt{double\_\allowbreak linearInv\_\allowbreak necessity}]
+\label{thm:necessity}
+``For symmetric invertible $\eta$, $2 \neq 0$ in $\F$, $H_1 \neq 0$, $H_2 \neq 0$, and linearly
+independent $k_1$, $k_2$: $g * \glin = 1$ implies $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and
+$\eta(k_1, k_2) = 0$.''
+
+The hypotheses are \texttt{h$\eta$ : $\eta$.IsSymm}, \texttt{hdet : IsUnit $\eta$.det}, \texttt{h2 : (2 : F) $\neq$ 0},
+\texttt{hH1 : H1 $\neq$ 0}, \texttt{hH2 : H2 $\neq$ 0}, \verb|hli : LinearIndependent F ![k1, k2]| and
+\verb|hinv :| $g\,\glin = 1$. The conclusion is
+$\texttt{IsNull}\ \eta\ k_1 \wedge \texttt{IsNull}\ \eta\ k_2 \wedge \texttt{IsOrthogonal}\ \eta\ k_1\ k_2$.
+\end{theorem}
+
+\begin{theorem}[\texttt{double\_\allowbreak kSchild\_\allowbreak mul\_\allowbreak linearInv\_\allowbreak iff}]
+\label{thm:iff}
+``For symmetric invertible $\eta$, $2 \neq 0$ in $\F$, $H_1 \neq 0$, $H_2 \neq 0$, and linearly
+independent $k_1$, $k_2$: $g * \glin = 1$ if and only if $\eta(k_1, k_1) = 0$,
+$\eta(k_2, k_2) = 0$, and $\eta(k_1, k_2) = 0$.''
+
+The hypotheses are those of Theorem~\ref{thm:necessity} except \verb|hinv|. The forward
+direction is Theorem~\ref{thm:necessity}, and the reverse direction is
+Theorem~\ref{thm:right}.
+\end{theorem}
+
+\section{The non-degeneracy proposition}
+\label{sec:nondegenerate}
+
+The four additional conditions of Theorem~\ref{thm:necessity} are collected in the named proposition
+\texttt{DoubleKSNondegenerate}, defined in Lean by
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily def\ DoubleKSNondegenerate\ (\_\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)\ :\ Prop\ :=}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ (2\ :\ F)\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ H1\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ H2\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ LinearIndependent\ F\ ![k1,\ k2]}\par
+\par}\par\smallskip
+
+Thus \texttt{DoubleKSNondegenerate} $\eta\ H_1\ H_2\ k_1\ k_2$ holds exactly when
+$2 \neq 0$ in $\F$, $H_1 \neq 0$, $H_2 \neq 0$, and $k_1, k_2$ are linearly independent over $\F$.
+The argument $\eta$ attaches the proposition to the background metric; the four conditions
+themselves do not depend on $\eta$.
+Symmetry of $\eta$ and invertibility of $\eta$ remain separate hypotheses.
+
+\begin{lemma}[Release lemmas]
+\label{lem:release}
+The following five theorems, proved in Lean, establish this proposition or linear independence.
+\begin{itemize}
+  \item \texttt{DoubleKS\allowbreak{}Nondegenerate.\allowbreak{}of\_\allowbreak{}conditions}: if $2 \neq 0$ in $\F$, $H_1 \neq 0$,
+  $H_2 \neq 0$, and $k_1, k_2$ are linearly independent over $\F$, then
+  \texttt{DoubleKSNondegenerate} $\eta\ H_1\ H_2\ k_1\ k_2$ holds.
+  \item \texttt{DoubleKS\allowbreak{}Nondegenerate.\allowbreak{}of\_\allowbreak{}neZero\_\allowbreak{}two}: under the instance
+  \verb|[NeZero (2 : F)]|, if $H_1 \neq 0$, $H_2 \neq 0$, and $k_1, k_2$ are linearly independent
+  over $\F$, then the same proposition holds.
+  \item \texttt{DoubleKS\allowbreak{}Nondegenerate.\allowbreak{}of\_\allowbreak{}charZero}: under the instance
+  \verb|[CharZero F]|, if $H_1 \neq 0$, $H_2 \neq 0$, and $k_1, k_2$ are linearly independent
+  over $\F$, then the same proposition holds.
+  \item \texttt{linearIndependent\_\allowbreak{}pair\_\allowbreak{}of\_\allowbreak{}not\_\allowbreak{}smul}: if $k_1 \neq 0$ and
+  $k_2 \neq c\,k_1$ for every $c \in \F$, then $k_1, k_2$ are linearly independent over $\F$.
+  \item \texttt{DoubleKS\allowbreak{}Nondegenerate.\allowbreak{}of\_\allowbreak{}not\_\allowbreak{}smul}: if $2 \neq 0$ in $\F$, $H_1 \neq 0$,
+  $H_2 \neq 0$, $k_1 \neq 0$, and $k_2 \neq c\,k_1$ for every $c \in \F$, then
+  \texttt{DoubleKSNondegenerate} $\eta\ H_1\ H_2\ k_1\ k_2$ holds.
+\end{itemize}
+\end{lemma}
+
+As noted in the documentation of \texttt{linearIndependent\_\allowbreak{}pair\_\allowbreak{}of\_\allowbreak{}not\_\allowbreak{}smul}, nullness and orthogonality alone do not give linear independence: $k_1 = 0$ is $\eta$-null and
+$\eta$-orthogonal to every $k_2$, yet the pair $0, k_2$ is linearly dependent.
+
+\begin{theorem}[\texttt{double\_\allowbreak{}linearInv\_\allowbreak{}necessity\_\allowbreak{}nd}]
+\label{thm:necessity-nd}\label{lock:necessity_nd}
+\mbox{}\newline
+``For symmetric invertible $\eta$, if \texttt{DoubleKSNondegenerate} $\eta\ H_1\ H_2\ k_1\ k_2$ holds, then $g * \glin = 1$ implies $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and $\eta(k_1, k_2) = 0$.''
+
+The hypotheses are \texttt{h$\eta$ : $\eta$.IsSymm}, \texttt{hdet : IsUnit $\eta$.det},
+\texttt{hnd : DoubleKS\allowbreak{}Nondegenerate }\texttt{\ensuremath{\eta} H1 H2 k1 k2} and \verb|hinv :| $g\,\glin = 1$.
+The conclusion is that of Theorem~\ref{thm:necessity}. The proof applies
+Theorem~\ref{thm:necessity} to the four components of \texttt{hnd}.
+\end{theorem}
+
+\begin{theorem}[\texttt{double\_\allowbreak{}kSchild\_\allowbreak{}mul\_\allowbreak{}linearInv\_\allowbreak{}iff\_\allowbreak{}nd}]
+\label{thm:iff-nd}\label{lock:iff_nd}
+\mbox{}\newline
+``For symmetric invertible $\eta$, if \texttt{DoubleKSNondegenerate} $\eta\ H_1\ H_2\ k_1\ k_2$ holds, then $g * \glin = 1$ if and only if $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and $\eta(k_1, k_2) = 0$.''
+
+The hypotheses are those of Theorem~\ref{thm:necessity-nd} except \verb|hinv|. The proof applies
+Theorem~\ref{thm:iff} to the four components of \texttt{hnd}.
+\end{theorem}
+
+\begin{theorem}[\texttt{double\_\allowbreak{}linearInv\_\allowbreak{}necessity\_\allowbreak{}charZero}]
+\label{thm:necessity-charzero}\label{lock:necessity_charZero}
+\mbox{}\newline
+``In characteristic zero, for symmetric invertible $\eta$, $H_1 \neq 0$, $H_2 \neq 0$, and linearly independent $k_1$, $k_2$: $g * \glin = 1$ implies $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and $\eta(k_1, k_2) = 0$.''
+
+The hypothesis that $\F$ has characteristic zero is the instance \verb|[CharZero F]|. The other
+hypotheses are \texttt{h$\eta$ : $\eta$.IsSymm}, \texttt{hdet : IsUnit $\eta$.det},
+\texttt{hH1 : H1 $\neq$ 0}, \texttt{hH2 : H2 $\neq$ 0},
+\verb|hli : LinearIndependent F ![k1, k2]| and \verb|hinv :| $g\,\glin = 1$.
+The conclusion is that of Theorem~\ref{thm:necessity}. The proof obtains
+\texttt{DoubleKSNondegenerate} from \texttt{DoubleKS\allowbreak{}Nondegenerate.\allowbreak{}of\_\allowbreak{}charZero} and applies
+Theorem~\ref{thm:necessity-nd}.
+\end{theorem}
+
+\begin{theorem}[\texttt{double\_\allowbreak{}kSchild\_\allowbreak{}mul\_\allowbreak{}linearInv\_\allowbreak{}iff\_\allowbreak{}charZero}]
+\label{thm:iff-charzero}\label{lock:iff_charZero}
+\mbox{}\newline
+``In characteristic zero, for symmetric invertible $\eta$, $H_1 \neq 0$, $H_2 \neq 0$, and linearly independent $k_1$, $k_2$: $g * \glin = 1$ if and only if $\eta(k_1, k_1) = 0$, $\eta(k_2, k_2) = 0$, and $\eta(k_1, k_2) = 0$.''
+
+The hypotheses are those of Theorem~\ref{thm:necessity-charzero} except \verb|hinv|.
+The proof obtains \texttt{DoubleKSNondegenerate} from \texttt{DoubleKS\allowbreak{}Nondegenerate.\allowbreak{}of\_\allowbreak{}charZero} and applies
+Theorem~\ref{thm:iff-nd}.
+\end{theorem}
+
+\section{Counterexamples for necessity and for symmetry preservation}
+\label{sec:counter}
+
+At commit \texttt{d4b690f}, the following four counterexamples are theorems proved in Lean.
+Each concerns concrete $2 \times 2$ matrices and vectors in $\F^2$, with
+$\F = \mathbb{Z}/2\mathbb{Z}$ (Mathlib's \texttt{ZMod 2}) or $\F = \mathbb{Q}$.
+Here the inverse equation means $g\,\glin = 1$. The first three counterexamples show that the
+respective conditions $2 \neq 0$, $H_2 \neq 0$ and linear independence cannot be omitted from
+Theorem~\ref{thm:necessity} while retaining its other hypotheses. The fourth shows that symmetry
+of $\eta$ cannot be omitted from Theorem~\ref{thm:nulls}.
+
+\begin{theorem}[\texttt{necessity\_\allowbreak{}counterexample\_\allowbreak{}charTwo}]
+\label{thm:counter-chartwo}\label{lock:counter_charTwo}
+\mbox{}\newline
+``Over \texttt{ZMod 2}, with $\eta = 1$, $H_1 = H_2 = 1$, $k_1 = (1, 0)$ and $k_2 = (0, 1)$, the inverse equation holds although $k_1$ is not $\eta$-null, and $2 = 0$.''
+
+The Lean statement also proves that $\eta = 1$ is symmetric, that $\det \eta$ is a unit, that
+$H_1 \neq 0$ and $H_2 \neq 0$, and that $k_1, k_2$ are linearly independent over
+$\mathbb{Z}/2\mathbb{Z}$.
+\end{theorem}
+
+\begin{theorem}[\texttt{necessity\_\allowbreak{}counterexample\_\allowbreak{}H2\_\allowbreak{}zero}]
+\label{thm:counter-h2}\label{lock:counter_H2_zero}
+\mbox{}\newline
+``Over $\mathbb{Q}$, with $\eta = \mathrm{diag}(-1, 1)$, $H_1 = 1$, $H_2 = 0$, $k_1 = (1, 1)$ and $k_2 = (1, 0)$, the inverse equation holds although $k_2$ is not $\eta$-null.''
+
+The Lean statement also proves that $\eta$ is symmetric, that $\det \eta$ is a unit, that
+$2 \neq 0$ and $H_1 \neq 0$ in $\mathbb{Q}$, that $k_1, k_2$ are linearly independent over
+$\mathbb{Q}$, and that $k_1$ is $\eta$-null.
+\end{theorem}
+
+\begin{theorem}[\texttt{necessity\_\allowbreak{}counterexample\_\allowbreak{}dependent}]
+\label{thm:counter-dependent}\label{lock:counter_dependent}
+\mbox{}\newline
+``Over $\mathbb{Q}$, with $\eta = \mathrm{diag}(-1, 1)$, $H_1 = 1$, $H_2 = -1$ and $k_1 = k_2 = (1, 0)$, the inverse equation holds although $k_1$ is not $\eta$-null.''
+
+The Lean statement also proves that $\eta$ is symmetric, that $\det \eta$ is a unit, that
+$2 \neq 0$, $H_1 \neq 0$ and $H_2 \neq 0$ in $\mathbb{Q}$, and that $k_1, k_2$ are linearly dependent
+over $\mathbb{Q}$.
+\end{theorem}
+
+\begin{theorem}[\texttt{nulls\_\allowbreak{}counterexample\_\allowbreak{}nonsymm}]
+\label{thm:counter-nonsymm}\label{lock:counter_nonsymm}
+\mbox{}\newline
+``Over $\mathbb{Q}$, with $\eta = [[0, 1], [0, 0]]$, $H_1 = H_2 = 1$, $k_1 = (0, 1)$ and $k_2 = (1, 0)$, $k_1$ and $k_2$ are $\eta$-null and $\eta(k_1, k_2) = 0$, but $\eta$ is not symmetric and $k_2$ is not $g$-null.''
+
+
+\end{theorem}
+
+In Lean, $\mathrm{diag}(-1, 1)$ is the matrix \texttt{minkowski2Q}, proved symmetric by
+\texttt{minkowski2Q\_\allowbreak{}isSymm} and with unit determinant by \texttt{minkowski2Q\_\allowbreak{}det\_\allowbreak{}isUnit}, and
+$[[0, 1], [0, 0]]$ is the matrix \texttt{nonsymmQ}; both matrices are over $\mathbb{Q}$.
+
+\section{Helper lemmas}
+\label{sec:helpers}
+
+Besides the seventeen locked statements of Sections \ref{sec:nulls}--\ref{sec:counter} and the five
+release lemmas of Lemma~\ref{lem:release}, \texttt{DoubleKerrSchild.\allowbreak{}lean} proves the following helper
+lemmas. These give $17 + 5 + 15 = 37$ public theorems in total. Each helper lemma
+is listed with its hypotheses exactly as in Lean.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lemma & Hypotheses \\
+\midrule
+\texttt{vecMulVec\_\allowbreak mulVec\_\allowbreak field} & none \\
+\texttt{smul\_\allowbreak vecMulVec\_\allowbreak field} & none \\
+\texttt{mul\_\allowbreak vecMulVec\_\allowbreak field} & none \\
+\texttt{vecMulVec\_\allowbreak mul\_\allowbreak field} & none \\
+\texttt{lower\_\allowbreak dotProduct} & none \\
+\texttt{lower\_\allowbreak dotProduct\_\allowbreak self} & none \\
+\texttt{form\_\allowbreak symm} & $\eta$ symmetric \\
+\texttt{double\_\allowbreak kSchild\_\allowbreak mulVec} & none \\
+\texttt{double\_\allowbreak kSchild\_\allowbreak isSymm} & $\eta$ symmetric \\
+\texttt{double\_\allowbreak kSchild\_\allowbreak mulVec\_\allowbreak k1} & $k_1$ $\eta$-null; $k_1, k_2$ $\eta$-orthogonal \\
+\texttt{double\_\allowbreak kSchild\_\allowbreak mulVec\_\allowbreak k2} & $\eta$ symmetric; $k_2$ $\eta$-null; $k_1, k_2$ $\eta$-orthogonal \\
+\texttt{lower\_\allowbreak vecMul\_\allowbreak inv} & $\eta$ symmetric; $\det \eta$ a unit \\
+\texttt{raise\_\allowbreak lower} & $\det \eta$ a unit \\
+\texttt{minkowski2Q\_\allowbreak{}isSymm} & none \\
+\texttt{minkowski2Q\_\allowbreak{}det\_\allowbreak{}isUnit} & none \\
+\bottomrule
+\end{tabular}
+\end{center}
+Three further lemmas are private to the file: \texttt{det\_\allowbreak add\_\allowbreak rank1\_\allowbreak helper} (the rank-1
+determinant lemma used in Theorem~\ref{thm:det}), \texttt{linIndep\_\allowbreak pair\_\allowbreak eq\_\allowbreak zero} and
+\texttt{dotProduct\_\allowbreak forall\_\allowbreak eq\_\allowbreak zero} (used in Theorem~\ref{thm:necessity}).
+
+\section{Semantics lock}
+\label{sec:lock}
+
+The repository carries a semantics lock in \texttt{TruthGate/Semantics.\allowbreak{}lean}. For each of the
+seventeen locked statements it defines \texttt{formal\_\allowbreak{}claim\_\allowbreak{}<id>}, the type of the Lean theorem, and
+\texttt{paper\_\allowbreak{}claim\_\allowbreak{}<id>}, an independent transcription of the quoted English statement written
+in Mathlib vocabulary only, which never refers to the development's own definitions. The
+theorem \texttt{intended\_\allowbreak{}correspondence\_\allowbreak{}<id>} proves the two equivalent in both directions by
+unfolding definitions, and the public theorem \texttt{<id>\_\allowbreak{}locked} is obtained only as
+\verb|(intended_correspondence_<id>).mp| applied to the Lean theorem. The seventeen identifiers are \texttt{nulls}, \texttt{mul\_\allowbreak{}linearInv\_\allowbreak{}general}, \texttt{mul\_\allowbreak{}linearInv}, \texttt{linearInv\_\allowbreak{}mul}, \texttt{det\_\allowbreak{}isUnit}, \texttt{inv\_\allowbreak{}exact}, \texttt{det\_\allowbreak{}eq}, \texttt{necessity}, \texttt{mul\_\allowbreak{}linearInv\_\allowbreak{}iff}, \texttt{necessity\_\allowbreak{}nd}, \texttt{iff\_\allowbreak{}nd}, \texttt{necessity\_\allowbreak{}charZero}, \texttt{iff\_\allowbreak{}charZero}, \texttt{counter\_\allowbreak{}charTwo}, \texttt{counter\_\allowbreak{}H2\_\allowbreak{}zero}, \texttt{counter\_\allowbreak{}dependent}, \texttt{counter\_\allowbreak{}nonsymm}.
+
+The lock file \texttt{truth-gate.\allowbreak{}lock.\allowbreak{}json} has 17 entries and pins the hashes of these statements
+and the SHA-256 of this paper's source. The quoted statements
+in this paper are the locked quotes, reproduced exactly in Appendix~\ref{app:verbatim}.
+
+\section{Reproducibility}
+\label{sec:repro}
+
+\begin{itemize}
+  \item Repository: \url{https://github.com/BenFrohman/double-kerr-schild-lean} \cite{dkslean}
+  \item Commit: \texttt{d4b690f6\allowbreak{}3180cced\allowbreak{}cebe1acb\allowbreak{}ec5e4a80\allowbreak{}2bb183f6} (\texttt{main})
+  \item Toolchain: \texttt{leanprover/\allowbreak lean4:v4\allowbreak .22\allowbreak .0} (Lean 4.22.0, commit
+  \texttt{ba2cbbf0\allowbreak 9d4978f4\allowbreak 16e0ebd1\allowbreak fceeebc2\allowbreak c4138c05}); Mathlib \texttt{v4\allowbreak .22\allowbreak .0}, pinned in
+  \texttt{lake-manifest\allowbreak .json} at commit \texttt{79e94a09\allowbreak 3aff4a60\allowbreak fb1b1f92\allowbreak d9681e40\allowbreak 7124c2ca}
+  (SHA-256 of \texttt{lake-manifest\allowbreak .json}:
+  \texttt{e7c77926\allowbreak 283619bd\allowbreak c1cc20b7\allowbreak 875fa549\allowbreak 7060f608\allowbreak f38b8504\allowbreak 5e3f6c1b\allowbreak 019a61b9}).
+\end{itemize}
+
+Rebuild and check, from a fresh clone at the commit:
+\begin{verbatim}
+git clone https://github.com/BenFrohman/double-kerr-schild-lean
+cd double-kerr-schild-lean
+git checkout d4b690f63180ccedcebe1acbec5e4a802bb183f6
+lake exe cache get
+lake build
+lake build TruthGate
+lake env lean VerifyAxioms.lean
+lake env lean PrintAxioms.lean
+bash scripts/verify-lock.sh --require-approval
+\end{verbatim}
+
+The GitHub-hosted CI run below completed both builds successfully at commit \texttt{d4b690f}.
+The axiom output recorded by the kernel-certificate run for these 37 theorems in
+\texttt{DoubleKerrSchild.\allowbreak{}lean}, from \texttt{PrintAxioms.\allowbreak{}lean}, was:
+{\small
+\begin{verbatim}
+'DoubleKerrSchild.vecMulVec_mulVec_field'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.smul_vecMulVec_field'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.mul_vecMulVec_field'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.vecMulVec_mul_field'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.lower_dotProduct'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.lower_dotProduct_self'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.form_symm'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mulVec'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_isSymm'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mulVec_k1'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mulVec_k2'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_nulls'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.lower_vecMul_inv'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.raise_lower'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mul_linearInv_general'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mul_linearInv'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.doubleLinearInv_mul_double_kSchild'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_det_isUnit'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_inv'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.det_double_kSchild'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_linearInv_necessity'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mul_linearInv_iff'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.DoubleKSNondegenerate.of_conditions'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.DoubleKSNondegenerate.of_neZero_two'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.DoubleKSNondegenerate.of_charZero'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.linearIndependent_pair_of_not_smul'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.DoubleKSNondegenerate.of_not_smul'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_linearInv_necessity_nd'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mul_linearInv_iff_nd'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_linearInv_necessity_charZero'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.double_kSchild_mul_linearInv_iff_charZero'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.minkowski2Q_isSymm'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.minkowski2Q_det_isUnit'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.necessity_counterexample_charTwo'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.necessity_counterexample_H2_zero'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.necessity_counterexample_dependent'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+'DoubleKerrSchild.nulls_counterexample_nonsymm'
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+}
+
+A local rebuild of a fresh clone at commit \texttt{d4b690f}, using an existing copy of the pinned
+dependencies, also completed both builds successfully. Locally, \texttt{VerifyAxioms.\allowbreak{}lean} reported
+
+{\small
+\begin{verbatim}
+[PASS] all targets: standard axioms only
+  (37 theorems, 10 defs/structures; 6/6 null+orth-gated)
+\end{verbatim}
+}
+and the local output of \texttt{PrintAxioms.\allowbreak{}lean} for the 37 theorems agreed with the output above.
+The local lock check passed with 17 entries and reported
+
+{\small
+\begin{verbatim}
+TRUTH GATE PASS at d4b690f63180ccedcebe1acbec5e4a802bb183f6
+  toolchain leanprover/lean4:v4.22.0
+\end{verbatim}
+}
+(The lock output above is wrapped onto two lines.)
+
+
+
+On GitHub-hosted runners, the CI run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53050688291}{53050688291} on commit \texttt{d4b690f} succeeded,
+including the axiom cross-check (wrapped onto two lines here):
+{\small
+\begin{verbatim}
+[PASS] #print axioms cross-check: 37 theorems, identical sets in sources,
+PrintAxioms and VerifyAxioms, identical axiom sets, standard axioms only, no sorryAx
+\end{verbatim}
+}
+The same CI run replayed the kernel with \texttt{lean4checker} tag \texttt{v4.22.0}
+(commit \texttt{0531c5e6\allowbreak{}2c6bbc21\allowbreak{}af6c8b4a\allowbreak{}dc2a16d2\allowbreak{}01bf8b65}),
+which reported \texttt{[PASS] kernel replay succeeded for 2/2 modules} for \texttt{DoubleKerrSchild}
+and \texttt{TruthGate.\allowbreak{}Semantics}. The Truth Gate run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53050688335}{53050688335} on the same commit succeeded,
+with static checks passing for 17 entries, and reported (wrapped onto two lines here)
+
+{\small
+\begin{verbatim}
+TRUTH GATE PASS at d4b690f63180ccedcebe1acbec5e4a802bb183f6
+  toolchain leanprover/lean4:v4.22.0
+\end{verbatim}
+}
+
+\subsection{Kernel certificate}
+\label{sec:certificate}
+
+The Kernel certificate run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53050688283}{53050688283} on commit \texttt{d4b690f} succeeded on GitHub-hosted
+runners and produced a certificate with result PASS. Its module-wide axiom audit covered
+147 declarations across five modules: \texttt{DoubleKerrSchild}, \texttt{PrintAxioms},
+\texttt{TruthGate.\allowbreak{}Semantics}, \texttt{VerifyAxioms} and \texttt{scripts.\allowbreak{}TruthGateAudit}.
+All 147 declarations depend only on the standard axioms \texttt{propext},
+\texttt{Classical.\allowbreak{}choice} and \texttt{Quot.\allowbreak{}sound}. The scan of the same five Lean files found no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide} or
+custom \texttt{axiom} declarations.
+
+The stock, unmodified \texttt{lean4checker} replayed 5/5 modules, one module at a time, under
+Lean 4.22.0. The unmodified \texttt{lean4lean} (commit \texttt{4faf5140\allowbreak{}3bc4cb35\allowbreak{}cf6666d9\allowbreak{}1fc9c938\allowbreak{}ae46d3aa})
+replayed 5/5 modules individually, checking 146 declarations, on a separate rebuild of the
+unchanged Lean sources with Lean and Mathlib 4.23.0, because \texttt{lean4lean} has no build for
+Lean 4.22.0. The repository's primary toolchain remains Lean and Mathlib 4.22.0.
+In this per-module \texttt{lean4lean} replay, imported modules are assumed correct.
+
+The combined bundle is GitHub Actions artifact 18365631100 (\texttt{kernel-certificate-bundle})
+of that run. The SHA-256 of its \texttt{SHA256SUMS} file is
+\texttt{09207feb\allowbreak{}e542b8ae\allowbreak{}e727fc62\allowbreak{}1b7a6b37\allowbreak{}02924b98\allowbreak{}ebc9f8dd\allowbreak{}ff43cb2a\allowbreak{}d1cf1bb6}.
+The bundle is hashed and is not signed.
+
+\section*{Acknowledgments}
+
+The author thanks Mr.~Pumpkin Head for AI assistance with scaffolding, writing and checking.
+Mr.~Pumpkin Head is not an author. Benjamin Stanley Frohman is the sole author.
+
+\section*{License}
+
+This paper is licensed under the Creative Commons Attribution 4.0 International License
+(CC~BY~4.0), \url{https://creativecommons.org/licenses/by/4.0/}. The Lean code in the
+repository is licensed under the Apache License, Version 2.0.
+
+\begin{thebibliography}{1}
+
+\bibitem{dkslean}
+Benjamin~Stanley Frohman.
+\newblock {double-kerr-schild-lean}: {Lean} 4 formalization of the algebraic
+  double {Kerr--Schild} ansatz.
+\newblock GitHub repository, commit d4b690f63180ccedcebe1acbec5e4a802bb183f6,
+  2026.
+
+\bibitem{frohman2026ks}
+Benjamin~Stanley Frohman.
+\newblock The {Kerr--Schild} ansatz over an arbitrary field: A kernel-certified
+  {Lean} 4 formalization of the double-null property, the exactly linear
+  inverse and $\det g = \det \eta$.
+\newblock Zenodo, 2026.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Locked statements in Lean}
+\label{app:lean}
+
+This appendix reproduces, for each of the seventeen entries of \texttt{truth-gate.\allowbreak{}lock.\allowbreak{}json}, the
+statement of the corresponding theorem in \texttt{DoubleKerrSchild.\allowbreak{}lean} at commit \texttt{d4b690f},
+up to the end of the statement before its proof. Long lines are wrapped at spaces. These theorems
+are in the namespace \texttt{DoubleKerrSchild}, over \texttt{[Field F]} and \texttt{[Fintype n]},
+with \verb|[DecidableEq n]| for every entry except \texttt{double\_\allowbreak{}kSchild\_\allowbreak{}nulls} and
+\texttt{nulls\_\allowbreak{}counterexample\_\allowbreak{}nonsymm}.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{1.} \texttt{nulls} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_nulls}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hk1\ :\ IsNull\ \ensuremath{\eta}\ k1)\ (hk2\ :\ IsNull\ \ensuremath{\eta}\ k2)\ (horth\ :\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ (doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2)\ k1\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ (doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2)\ k2\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsOrthogonal\ (doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2)\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{2.} \texttt{mul\_\allowbreak{}linearInv\_\allowbreak{}general} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_mul\_linearInv\_general}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ 1}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ -\ ((2\ *\ H1)\ *\ (2\ *\ H1)\ *\ form\ \ensuremath{\eta}\ k1\ k1)\ \ensuremath{\bullet}\ vecMulVec\ (lower\ \ensuremath{\eta}\ k1)\ k1}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ -\ ((2\ *\ H1)\ *\ (2\ *\ H2)\ *\ form\ \ensuremath{\eta}\ k1\ k2)\ \ensuremath{\bullet}\ vecMulVec\ (lower\ \ensuremath{\eta}\ k1)\ k2}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ -\ ((2\ *\ H2)\ *\ (2\ *\ H1)\ *\ form\ \ensuremath{\eta}\ k1\ k2)\ \ensuremath{\bullet}\ vecMulVec\ (lower\ \ensuremath{\eta}\ k2)\ k1}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ -\ ((2\ *\ H2)\ *\ (2\ *\ H2)\ *\ form\ \ensuremath{\eta}\ k2\ k2)\ \ensuremath{\bullet}\ vecMulVec\ (lower\ \ensuremath{\eta}\ k2)\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{3.} \texttt{mul\_\allowbreak{}linearInv} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_mul\_linearInv}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hk1\ :\ IsNull\ \ensuremath{\eta}\ k1)\ (hk2\ :\ IsNull\ \ensuremath{\eta}\ k2)\ (horth\ :\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{4.} \texttt{linearInv\_\allowbreak{}mul} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ doubleLinearInv\_mul\_double\_kSchild}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hk1\ :\ IsNull\ \ensuremath{\eta}\ k1)\ (hk2\ :\ IsNull\ \ensuremath{\eta}\ k2)\ (horth\ :\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{5.} \texttt{det\_\allowbreak{}isUnit} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_det\_isUnit}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hk1\ :\ IsNull\ \ensuremath{\eta}\ k1)\ (hk2\ :\ IsNull\ \ensuremath{\eta}\ k2)\ (horth\ :\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsUnit\ (doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2).det}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{6.} \texttt{inv\_\allowbreak{}exact} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_inv}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hk1\ :\ IsNull\ \ensuremath{\eta}\ k1)\ (hk2\ :\ IsNull\ \ensuremath{\eta}\ k2)\ (horth\ :\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2)\ensuremath{{}^{-1}}\ =\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{7.} \texttt{det\_\allowbreak{}eq} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ det\_double\_kSchild}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hk1\ :\ IsNull\ \ensuremath{\eta}\ k1)\ (hk2\ :\ IsNull\ \ensuremath{\eta}\ k2)\ (horth\ :\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2).det\ =\ \ensuremath{\eta}.det}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{8.} \texttt{necessity} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_linearInv\_necessity}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h2\ :\ (2\ :\ F)\ \ensuremath{\neq}\ 0)\ (hH1\ :\ H1\ \ensuremath{\neq}\ 0)\ (hH2\ :\ H2\ \ensuremath{\neq}\ 0)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hli\ :\ LinearIndependent\ F\ ![k1,\ k2])}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hinv\ :\ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ \ensuremath{\eta}\ k1\ \ensuremath{\wedge}\ IsNull\ \ensuremath{\eta}\ k2\ \ensuremath{\wedge}\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{9.} \texttt{mul\_\allowbreak{}linearInv\_\allowbreak{}iff} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_mul\_linearInv\_iff}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h2\ :\ (2\ :\ F)\ \ensuremath{\neq}\ 0)\ (hH1\ :\ H1\ \ensuremath{\neq}\ 0)\ (hH2\ :\ H2\ \ensuremath{\neq}\ 0)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hli\ :\ LinearIndependent\ F\ ![k1,\ k2])\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1\ \ensuremath{\leftrightarrow}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ IsNull\ \ensuremath{\eta}\ k1\ \ensuremath{\wedge}\ IsNull\ \ensuremath{\eta}\ k2\ \ensuremath{\wedge}\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{10.} \texttt{necessity\_\allowbreak{}nd} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_linearInv\_necessity\_nd}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hnd\ :\ DoubleKSNondegenerate\ \ensuremath{\eta}\ H1\ H2\ k1\ k2)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hinv\ :\ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ \ensuremath{\eta}\ k1\ \ensuremath{\wedge}\ IsNull\ \ensuremath{\eta}\ k2\ \ensuremath{\wedge}\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{11.} \texttt{iff\_\allowbreak{}nd} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_mul\_linearInv\_iff\_nd}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hnd\ :\ DoubleKSNondegenerate\ \ensuremath{\eta}\ H1\ H2\ k1\ k2)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1\ \ensuremath{\leftrightarrow}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ IsNull\ \ensuremath{\eta}\ k1\ \ensuremath{\wedge}\ IsNull\ \ensuremath{\eta}\ k2\ \ensuremath{\wedge}\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{12.} \texttt{necessity\_\allowbreak{}charZero} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_linearInv\_necessity\_charZero\ [CharZero\ F]}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hH1\ :\ H1\ \ensuremath{\neq}\ 0)\ (hH2\ :\ H2\ \ensuremath{\neq}\ 0)\ (hli\ :\ LinearIndependent\ F\ ![k1,\ k2])}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hinv\ :\ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1)\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ \ensuremath{\eta}\ k1\ \ensuremath{\wedge}\ IsNull\ \ensuremath{\eta}\ k2\ \ensuremath{\wedge}\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{13.} \texttt{iff\_\allowbreak{}charZero} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ double\_kSchild\_mul\_linearInv\_iff\_charZero\ [CharZero\ F]}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (\ensuremath{\eta}\ :\ Matrix\ n\ n\ F)\ (H1\ H2\ :\ F)\ (k1\ k2\ :\ n\ \ensuremath{\to}\ F)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (h\ensuremath{\eta}\ :\ \ensuremath{\eta}.IsSymm)\ (hdet\ :\ IsUnit\ \ensuremath{\eta}.det)}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (hH1\ :\ H1\ \ensuremath{\neq}\ 0)\ (hH2\ :\ H2\ \ensuremath{\neq}\ 0)\ (hli\ :\ LinearIndependent\ F\ ![k1,\ k2])\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ *\ doubleLinearInv\ \ensuremath{\eta}\ H1\ H2\ k1\ k2\ =\ 1\ \ensuremath{\leftrightarrow}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ IsNull\ \ensuremath{\eta}\ k1\ \ensuremath{\wedge}\ IsNull\ \ensuremath{\eta}\ k2\ \ensuremath{\wedge}\ IsOrthogonal\ \ensuremath{\eta}\ k1\ k2}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{14.} \texttt{counter\_\allowbreak{}charTwo} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ necessity\_counterexample\_charTwo\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (1\ :\ Matrix\ (Fin\ 2)\ (Fin\ 2)\ (ZMod\ 2)).IsSymm\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsUnit\ (1\ :\ Matrix\ (Fin\ 2)\ (Fin\ 2)\ (ZMod\ 2)).det\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (1\ :\ ZMod\ 2)\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ (1\ :\ ZMod\ 2)\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ LinearIndependent\ (ZMod\ 2)\ ![(![1,\ 0]\ :\ Fin\ 2\ \ensuremath{\to}\ ZMod\ 2),\ ![0,\ 1]]\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ (1\ :\ Matrix\ (Fin\ 2)\ (Fin\ 2)\ (ZMod\ 2))\ 1\ 1\ ![1,\ 0]\ ![0,\ 1]\ *}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ doubleLinearInv\ (1\ :\ Matrix\ (Fin\ 2)\ (Fin\ 2)\ (ZMod\ 2))\ 1\ 1\ ![1,\ 0]\ ![0,\ 1]\ =\ 1\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ensuremath{\neg}\ IsNull\ (1\ :\ Matrix\ (Fin\ 2)\ (Fin\ 2)\ (ZMod\ 2))\ ![1,\ 0]\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ (2\ :\ ZMod\ 2)\ =\ 0}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{15.} \texttt{counter\_\allowbreak{}H2\_\allowbreak{}zero} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ necessity\_counterexample\_H2\_zero\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ minkowski2Q.IsSymm\ \ensuremath{\wedge}\ IsUnit\ minkowski2Q.det\ \ensuremath{\wedge}\ (2\ :\ \ensuremath{\mathbb{Q}})\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ (1\ :\ \ensuremath{\mathbb{Q}})\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ LinearIndependent\ \ensuremath{\mathbb{Q}}\ ![(![1,\ 1]\ :\ Fin\ 2\ \ensuremath{\to}\ \ensuremath{\mathbb{Q}}),\ ![1,\ 0]]\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ minkowski2Q\ ![1,\ 1]\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ minkowski2Q\ 1\ 0\ ![1,\ 1]\ ![1,\ 0]\ *}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ doubleLinearInv\ minkowski2Q\ 1\ 0\ ![1,\ 1]\ ![1,\ 0]\ =\ 1\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ensuremath{\neg}\ IsNull\ minkowski2Q\ ![1,\ 0]}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{16.} \texttt{counter\_\allowbreak{}dependent} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ necessity\_counterexample\_dependent\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ minkowski2Q.IsSymm\ \ensuremath{\wedge}\ IsUnit\ minkowski2Q.det\ \ensuremath{\wedge}\ (2\ :\ \ensuremath{\mathbb{Q}})\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ (1\ :\ \ensuremath{\mathbb{Q}})\ \ensuremath{\neq}\ 0\ \ensuremath{\wedge}\ (-1\ :\ \ensuremath{\mathbb{Q}})\ \ensuremath{\neq}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ \ \ 0\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ensuremath{\neg}\ LinearIndependent\ \ensuremath{\mathbb{Q}}\ ![(![1,\ 0]\ :\ Fin\ 2\ \ensuremath{\to}\ \ensuremath{\mathbb{Q}}),\ ![1,\ 0]]\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ doubleKSchild\ minkowski2Q\ 1\ (-1)\ ![1,\ 0]\ ![1,\ 0]\ *}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ doubleLinearInv\ minkowski2Q\ 1\ (-1)\ ![1,\ 0]\ ![1,\ 0]\ =\ 1\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ensuremath{\neg}\ IsNull\ minkowski2Q\ ![1,\ 0]}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent \textbf{17.} \texttt{counter\_\allowbreak{}nonsymm} \par\nopagebreak[4]
+{\footnotesize
+\par{\par\smallskip\parindent0pt
+\noindent\hbox{\footnotesize\ttfamily theorem\ nulls\_counterexample\_nonsymm\ :}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ensuremath{\neg}\ nonsymmQ.IsSymm\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ IsNull\ nonsymmQ\ ![0,\ 1]\ \ensuremath{\wedge}\ IsNull\ nonsymmQ\ ![1,\ 0]\ \ensuremath{\wedge}\ IsOrthogonal\ nonsymmQ\ ![0,\ 1]}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ \ \ \ ![1,\ 0]\ \ensuremath{\wedge}}\par
+\noindent\hbox{\footnotesize\ttfamily \ \ \ \ \ensuremath{\neg}\ IsNull\ (doubleKSchild\ nonsymmQ\ 1\ 1\ ![0,\ 1]\ ![1,\ 0])\ ![1,\ 0]}\par
+\par}\par\smallskip
+}
+\end{minipage}\par\medskip
+
+\clearpage
+\section{Locked statements (verbatim)}
+\label{app:verbatim}
+
+This appendix gives the seventeen locked statements exactly as stored in the semantics lock.
+Each statement is a single line in the source of this paper; the printed lines below wrap only
+to fit the page.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{1.} \texttt{nulls}\par\nopagebreak
+\begin{lockedquote}
+If η is symmetric, k1 and k2 are η-null, and η(k1, k2) = 0, then k1 and k2 are g-null and g-orthogonal.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{2.} \texttt{mul\_linearInv\_general}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η and arbitrary H1, H2, k1, k2 (no nullness or orthogonality assumed): g * g_lin equals 1 minus the four rank-1 remainder terms proportional to η(k1, k1), η(k1, k2), η(k1, k2), and η(k2, k2).
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{3.} \texttt{mul\_linearInv}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g * g_lin = 1.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{4.} \texttt{linearInv\_mul}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g_lin * g = 1.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{5.} \texttt{det\_isUnit}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: det g is a unit.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{6.} \texttt{inv\_exact}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: g⁻¹ = η⁻¹ - 2 H1 k1 k1ᵀ - 2 H2 k2 k2ᵀ.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{7.} \texttt{det\_eq}\par\nopagebreak
+\begin{lockedquote}
+For invertible η (symmetry not required) with η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0: det g = det η.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{8.} \texttt{necessity}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{9.} \texttt{mul\_linearInv\_iff}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η, 2 ≠ 0 in F, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{10.} \texttt{necessity\_nd}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{11.} \texttt{iff\_nd}\par\nopagebreak
+\begin{lockedquote}
+For symmetric invertible η, if DoubleKSNondegenerate η H1 H2 k1 k2 holds, then g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{12.} \texttt{necessity\_charZero}\par\nopagebreak
+\begin{lockedquote}
+In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 implies η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{13.} \texttt{iff\_charZero}\par\nopagebreak
+\begin{lockedquote}
+In characteristic zero, for symmetric invertible η, H1 ≠ 0, H2 ≠ 0, and linearly independent k1, k2: g * g_lin = 1 if and only if η(k1, k1) = 0, η(k2, k2) = 0, and η(k1, k2) = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{14.} \texttt{counter\_charTwo}\par\nopagebreak
+\begin{lockedquote}
+Over ZMod 2, with η = 1, H1 = H2 = 1, k1 = (1, 0) and k2 = (0, 1), the inverse equation holds although k1 is not η-null, and 2 = 0.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{15.} \texttt{counter\_H2\_zero}\par\nopagebreak
+\begin{lockedquote}
+Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = 0, k1 = (1, 1) and k2 = (1, 0), the inverse equation holds although k2 is not η-null.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{16.} \texttt{counter\_dependent}\par\nopagebreak
+\begin{lockedquote}
+Over ℚ, with η = diag(-1, 1), H1 = 1, H2 = -1 and k1 = k2 = (1, 0), the inverse equation holds although k1 is not η-null.
+\end{lockedquote}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{17.} \texttt{counter\_nonsymm}\par\nopagebreak
+\begin{lockedquote}
+Over ℚ, with η = [[0, 1], [0, 0]], H1 = H2 = 1, k1 = (0, 1) and k2 = (1, 0), k1 and k2 are η-null and η(k1, k2) = 0, but η is not symmetric and k2 is not g-null.
+\end{lockedquote}
+\end{minipage}\par
+
+\end{document}

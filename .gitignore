@@ -3,3 +3,23 @@ ci-bundle/
 *.olean
 *.ilean
 *.trace
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.lof
+paper/*.lot
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.xdv
+paper/*.synctex.gz
+paper/*.bbl
+paper/*.blg
+paper/*.bcf
+paper/*.run.xml
+paper/*.nav
+paper/*.snm
+paper/*.vrb
+paper/*.listing

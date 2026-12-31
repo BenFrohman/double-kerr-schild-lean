@@ -101,4 +101,4 @@ Every public theorem uses only standard Lean axioms (`propext`, `Classical.choic
 
 ## License
 
-Apache-2.0 (see `LICENSE` and `NOTICE`). Any accompanying paper will be licensed under CC BY 4.0.
+Apache-2.0 (see `LICENSE` and `NOTICE`). The paper in `paper/` ([PDF](paper/paper.pdf)) is licensed under CC BY 4.0 (see `paper/NOTICE`).

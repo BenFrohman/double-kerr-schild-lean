@@ -3,7 +3,7 @@
   "ns": "DoubleKerrSchild",
   "truthNs": "DoubleKerrSchildTruthGate",
   "semantics": "TruthGate/Semantics.lean",
-  "paper": "README.md",
+  "paper": "paper/paper.tex",
   "sourceGlobs": [
     "DoubleKerrSchild.lean"
   ],

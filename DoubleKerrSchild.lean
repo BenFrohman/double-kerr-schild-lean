@@ -111,7 +111,7 @@ theorem double_kSchild_isSymm (η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F)
 
 /-! ### Double-null and mutual-orthogonality preservation -/
 
-/-- Under symmetry of `η`, `η`-nullness of `k1`, and `η`-orthogonality `η(k1, k2) = 0`,
+/-- Under `η`-nullness of `k1` and `η`-orthogonality `η(k1, k2) = 0`,
 lowering `k1` with `g` agrees with lowering `k1` with `η`: `g k1 = η k1`. -/
 theorem double_kSchild_mulVec_k1
     (η : Matrix n n F) (H1 H2 : F) (k1 k2 : n → F)
