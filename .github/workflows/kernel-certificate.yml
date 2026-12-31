@@ -1,0 +1,160 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under the Apache License, Version 2.0.
+name: Kernel certificate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  REPLAY_MEMORY_BUDGET_MB: "12000"
+  EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  kernel-certificate:
+    name: Stock lean4checker and axiom certificate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CERT_OUT: ${{ github.workspace }}/cert-out
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned elan and toolchain
+        run: bash ci/setup-elan.sh
+      - name: Install memory measurement tool
+        run: |
+          if [ ! -x /usr/bin/time ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq time
+          fi
+      - name: Record commit and environment
+        run: python3 ci/certificate.py record
+      - name: Scan for sorry, admit and nonstandard axioms
+        run: python3 ci/certificate.py scan
+      - name: Coverage gate regression tests
+        run: |
+          mkdir -p cert-out
+          python3 ci/test_lean_replay_coverage.py 2>&1 | tee cert-out/gate-tests.log
+      - name: Get Mathlib cache
+        run: lake exe cache get 2>&1 | tee cert-out/cache-get.log
+      - name: Build every Lean source
+        run: python3 ci/certificate.py build
+      - name: Scan again with the build log
+        run: python3 ci/certificate.py scan
+      - name: Audit axioms of every compiled declaration
+        run: python3 ci/certificate.py audit
+      - name: Stock lean4checker verbose replay and coverage gate
+        run: python3 ci/certificate.py replay
+      - name: Preserve compiled module hashes
+        if: always()
+        run: python3 ci/certificate.py oleans
+      - name: Hash certificate bundle
+        if: always()
+        run: python3 ci/certificate.py bundle cert-out
+      - name: Upload certificate bundle
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kernel-certificate-stock
+          path: cert-out/
+          if-no-files-found: error
+
+  independent-kernel-lean4lean:
+    name: Independent lean4lean replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      CERT_OUT: ${{ github.workspace }}/cert-out
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned elan and toolchain
+        run: bash ci/setup-elan.sh
+      - name: Install memory measurement tool
+        run: |
+          if [ ! -x /usr/bin/time ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq time
+          fi
+      - name: Rebuild and run independent lean4lean replay
+        run: |
+          mkdir -p cert-out
+          python3 ci/lean4lean_stage.py 2>&1 | tee cert-out/lean4lean-stage.log
+      - name: Preserve compiled module hashes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, "ci")
+          import certificate as c
+          p = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "lean4lean-project"
+          if p.is_dir():
+              c.ROOT = p
+              c.record_oleans()
+          PY
+      - name: Hash certificate bundle
+        if: always()
+        run: python3 ci/certificate.py bundle cert-out
+      - name: Upload certificate bundle
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kernel-certificate-lean4lean
+          path: cert-out/
+          if-no-files-found: error
+
+  combined-certificate:
+    name: Combined hashed certificate
+    needs: [kernel-certificate, independent-kernel-lean4lean]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Download stock checker certificate
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: kernel-certificate-stock
+          path: combined-cert/stock
+      - name: Download lean4lean certificate
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: kernel-certificate-lean4lean
+          path: combined-cert/lean4lean
+      - name: Combine and hash certificate
+        if: always()
+        env:
+          RESULT_KERNEL_CERTIFICATE: ${{ needs.kernel-certificate.result }}
+          RESULT_INDEPENDENT_KERNEL_LEAN4LEAN: ${{ needs.independent-kernel-lean4lean.result }}
+        run: python3 ci/combine_certificate.py combined-cert
+      - name: Upload combined certificate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kernel-certificate-bundle
+          path: combined-cert/
+          if-no-files-found: error
+      - name: Fail unless the combined certificate passed
+        run: |
+          python3 -c 'import json,sys; d=json.load(open("combined-cert/certificate.json")); sys.exit(0 if d["result"]=="PASS" else 1)'

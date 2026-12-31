@@ -1,0 +1,12 @@
+{
+  "name": "Double Kerr-Schild Lean",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/work",
+  "remoteEnv": {
+    "ELAN_HOME": "/opt/elan",
+    "PATH": "/opt/elan/bin:${containerEnv:PATH}"
+  }
+}
