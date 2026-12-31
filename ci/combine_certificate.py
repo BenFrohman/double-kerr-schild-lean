@@ -47,6 +47,7 @@ def main():
         "problems": problems,
         "integrity": "SHA256SUMS; no signing key or stored secret is used",
     }
+    (d / "PROVENANCE.md").write_bytes((c.ROOT / "docs" / "PROVENANCE.md").read_bytes())
     (d / "certificate.json").write_text(json.dumps(data, indent=2) + "\n")
     print(json.dumps(data, indent=2))
     c.bundle(d)
