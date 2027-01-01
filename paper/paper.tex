@@ -30,7 +30,7 @@
 \usepackage{microtype}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The Double Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of Double-Null Preservation, the Exactly Linear Inverse, and det g = det eta},pdfauthor={Benjamin Stanley Frohman},pdfsubject={Algebraic double Kerr-Schild identities formalized in Lean 4 (BenFrohman/double-kerr-schild-lean, commit d4b690f)},pdfkeywords={double Kerr-Schild ansatz, Lean 4, Mathlib, formal verification, matrix determinant lemma}}
+\hypersetup{pdftitle={The Double Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of Double-Null Preservation, the Exactly Linear Inverse, and det g = det eta},pdfauthor={Benjamin Stanley Frohman},pdfsubject={Algebraic double Kerr-Schild identities formalized in Lean 4 (BenFrohman/double-kerr-schild-lean, commit 5f676a5)},pdfkeywords={double Kerr-Schild ansatz, Lean 4, Mathlib, formal verification, matrix determinant lemma}}
 \usepackage{xurl}
 \emergencystretch=4em
 \sloppy
@@ -80,7 +80,7 @@ characteristic zero. Four formally proved
 counterexamples show that the conditions $2 \neq 0$ in $\F$, $H_2 \neq 0$, and linear independence
 cannot be dropped individually from the necessity theorem, and that symmetry of $\eta$ cannot be
 dropped from the preservation theorem. The repository
-\texttt{BenFrohman/\allowbreak double-kerr-schild-lean} at commit \texttt{d4b690f} contains 37 theorems, with no
+\texttt{BenFrohman/\allowbreak double-kerr-schild-lean} at commit \texttt{5f676a5} contains 37 theorems, with no
 \texttt{sorry}, and every theorem depends only on the standard axioms \texttt{propext},
 \texttt{Classical\allowbreak .choice} and \texttt{Quot\allowbreak .sound}. All results are algebraic identities of matrices.
 \end{abstract}
@@ -358,7 +358,7 @@ Theorem~\ref{thm:iff-nd}.
 \section{Counterexamples for necessity and for symmetry preservation}
 \label{sec:counter}
 
-At commit \texttt{d4b690f}, the following four counterexamples are theorems proved in Lean.
+At commit \texttt{5f676a5}, the following four counterexamples are theorems proved in Lean.
 Each concerns concrete $2 \times 2$ matrices and vectors in $\F^2$, with
 $\F = \mathbb{Z}/2\mathbb{Z}$ (Mathlib's \texttt{ZMod 2}) or $\F = \mathbb{Q}$.
 Here the inverse equation means $g\,\glin = 1$. The first three counterexamples show that the
@@ -463,7 +463,7 @@ in this paper are the locked quotes, reproduced exactly in Appendix~\ref{app:ver
 
 \begin{itemize}
   \item Repository: \url{https://github.com/BenFrohman/double-kerr-schild-lean} \cite{dkslean}
-  \item Commit: \texttt{d4b690f6\allowbreak{}3180cced\allowbreak{}cebe1acb\allowbreak{}ec5e4a80\allowbreak{}2bb183f6}
+  \item Commit: \texttt{5f676a5a\allowbreak{}940c440c\allowbreak{}34a2dfa6\allowbreak{}7eb55655\allowbreak{}ecc4e968}
   \item Toolchain: \texttt{leanprover/\allowbreak lean4:v4\allowbreak .22\allowbreak .0} (Lean 4.22.0, commit
   \texttt{ba2cbbf0\allowbreak 9d4978f4\allowbreak 16e0ebd1\allowbreak fceeebc2\allowbreak c4138c05}); Mathlib \texttt{v4\allowbreak .22\allowbreak .0}, pinned in
   \texttt{lake-manifest\allowbreak .json} at commit \texttt{79e94a09\allowbreak 3aff4a60\allowbreak fb1b1f92\allowbreak d9681e40\allowbreak 7124c2ca}
@@ -475,7 +475,7 @@ Rebuild and check, from a fresh clone at the commit:
 \begin{verbatim}
 git clone https://github.com/BenFrohman/double-kerr-schild-lean
 cd double-kerr-schild-lean
-git checkout d4b690f63180ccedcebe1acbec5e4a802bb183f6
+git checkout 5f676a5a940c440c34a2dfa67eb55655ecc4e968
 lake exe cache get
 lake build
 lake build TruthGate
@@ -484,7 +484,7 @@ lake env lean PrintAxioms.lean
 bash scripts/verify-lock.sh --require-approval
 \end{verbatim}
 
-The GitHub-hosted CI run below completed both builds successfully at commit \texttt{d4b690f}.
+The GitHub-hosted CI run below completed both builds successfully at commit \texttt{5f676a5}.
 The axiom output recorded by the kernel-certificate run for these 37 theorems in
 \texttt{DoubleKerrSchild.\allowbreak{}lean}, from \texttt{PrintAxioms.\allowbreak{}lean}, was:
 {\small
@@ -566,7 +566,7 @@ The axiom output recorded by the kernel-certificate run for these 37 theorems in
 \end{verbatim}
 }
 
-A local rebuild of a fresh clone at commit \texttt{d4b690f}, using an existing copy of the pinned
+A local rebuild of a fresh clone at commit \texttt{5f676a5}, using an existing copy of the pinned
 dependencies, also completed both builds successfully. Locally, \texttt{VerifyAxioms.\allowbreak{}lean} reported
 
 {\small
@@ -580,7 +580,7 @@ The local lock check passed with 17 entries and reported
 
 {\small
 \begin{verbatim}
-TRUTH GATE PASS at d4b690f63180ccedcebe1acbec5e4a802bb183f6
+TRUTH GATE PASS at 5f676a5a940c440c34a2dfa67eb55655ecc4e968
   toolchain leanprover/lean4:v4.22.0
 \end{verbatim}
 }
@@ -588,7 +588,7 @@ TRUTH GATE PASS at d4b690f63180ccedcebe1acbec5e4a802bb183f6
 
 
 
-On GitHub-hosted runners, the CI run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53050688291}{53050688291} on commit \texttt{d4b690f} succeeded,
+On GitHub-hosted runners, the CI run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53056930174}{53056930174} on commit \texttt{5f676a5} succeeded,
 including the axiom cross-check (wrapped onto two lines here):
 {\small
 \begin{verbatim}
@@ -599,12 +599,12 @@ PrintAxioms and VerifyAxioms, identical axiom sets, standard axioms only, no sor
 The same CI run replayed the kernel with \texttt{lean4checker} tag \texttt{v4.22.0}
 (commit \texttt{0531c5e6\allowbreak{}2c6bbc21\allowbreak{}af6c8b4a\allowbreak{}dc2a16d2\allowbreak{}01bf8b65}),
 which reported \texttt{[PASS] kernel replay succeeded for 2/2 modules} for \texttt{DoubleKerrSchild}
-and \texttt{TruthGate.\allowbreak{}Semantics}. The Truth Gate run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53050688335}{53050688335} on the same commit succeeded,
+and \texttt{TruthGate.\allowbreak{}Semantics}. The Truth Gate run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53056930128}{53056930128} on the same commit succeeded,
 with static checks passing for 17 entries, and reported (wrapped onto two lines here)
 
 {\small
 \begin{verbatim}
-TRUTH GATE PASS at d4b690f63180ccedcebe1acbec5e4a802bb183f6
+TRUTH GATE PASS at 5f676a5a940c440c34a2dfa67eb55655ecc4e968
   toolchain leanprover/lean4:v4.22.0
 \end{verbatim}
 }
@@ -612,7 +612,7 @@ TRUTH GATE PASS at d4b690f63180ccedcebe1acbec5e4a802bb183f6
 \subsection{Kernel certificate}
 \label{sec:certificate}
 
-The Kernel certificate run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53050688283}{53050688283} on commit \texttt{d4b690f} succeeded on GitHub-hosted
+The Kernel certificate run \href{https://github.com/BenFrohman/double-kerr-schild-lean/actions/runs/53056930160}{53056930160} on commit \texttt{5f676a5} succeeded on GitHub-hosted
 runners and produced a certificate with result PASS. Its module-wide axiom audit covered
 147 declarations across five modules: \texttt{DoubleKerrSchild}, \texttt{PrintAxioms},
 \texttt{TruthGate.\allowbreak{}Semantics}, \texttt{VerifyAxioms} and \texttt{scripts.\allowbreak{}TruthGateAudit}.
@@ -627,9 +627,9 @@ unchanged Lean sources with Lean and Mathlib 4.23.0, because \texttt{lean4lean} 
 Lean 4.22.0. The repository's primary toolchain remains Lean and Mathlib 4.22.0.
 In this per-module \texttt{lean4lean} replay, imported modules are assumed correct.
 
-The combined bundle is GitHub Actions artifact 18365631100 (\texttt{kernel-certificate-bundle})
+The combined bundle is GitHub Actions artifact 18367971747 (\texttt{kernel-certificate-bundle})
 of that run. The SHA-256 of its \texttt{SHA256SUMS} file is
-\texttt{09207feb\allowbreak{}e542b8ae\allowbreak{}e727fc62\allowbreak{}1b7a6b37\allowbreak{}02924b98\allowbreak{}ebc9f8dd\allowbreak{}ff43cb2a\allowbreak{}d1cf1bb6}.
+\texttt{6a58081d\allowbreak{}6c146c63\allowbreak{}f939f3ba\allowbreak{}bce4ef33\allowbreak{}f2d42454\allowbreak{}ebd2fd9c\allowbreak{}b7d4dd4b\allowbreak{}4deb5acc}.
 The bundle is hashed and is not signed.
 
 \section*{Acknowledgments}
@@ -649,7 +649,7 @@ repository is licensed under the Apache License, Version 2.0.
 Benjamin~Stanley Frohman.
 \newblock {double-kerr-schild-lean}: {Lean} 4 formalization of the algebraic
   double {Kerr--Schild} ansatz.
-\newblock GitHub repository, commit d4b690f63180ccedcebe1acbec5e4a802bb183f6,
+\newblock GitHub repository, commit 5f676a5a940c440c34a2dfa67eb55655ecc4e968,
   2026.
 
 \bibitem{frohman2026ks}
@@ -667,7 +667,7 @@ Benjamin~Stanley Frohman.
 \label{app:lean}
 
 This appendix reproduces, for each of the seventeen entries of \texttt{truth-gate.\allowbreak{}lock.\allowbreak{}json}, the
-statement of the corresponding theorem in \texttt{DoubleKerrSchild.\allowbreak{}lean} at commit \texttt{d4b690f},
+statement of the corresponding theorem in \texttt{DoubleKerrSchild.\allowbreak{}lean} at commit \texttt{5f676a5},
 up to the end of the statement before its proof. Long lines are wrapped at spaces. These theorems
 are in the namespace \texttt{DoubleKerrSchild}, over \texttt{[Field F]} and \texttt{[Fintype n]},
 with \verb|[DecidableEq n]| for every entry except \texttt{double\_\allowbreak{}kSchild\_\allowbreak{}nulls} and

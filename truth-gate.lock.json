@@ -4,12 +4,12 @@
   "toolchain": "leanprover/lean4:v4.22.0",
   "semantics": "TruthGate/Semantics.lean",
   "truthNamespace": "DoubleKerrSchildTruthGate",
-  "generatedAtCommit": "0b011c61bf9d5efb16efa125f615023ccbdaafa8",
+  "generatedAtCommit": "5f676a5a940c440c34a2dfa67eb55655ecc4e968",
   "approval": {
     "status": "LOCKED UNDER STANDING RULE OF 2026-12-15",
     "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
     "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as LOCKED once the paper is verified to match the repo's proven Lean statements.",
-    "verifiedAgainst": "0b011c61bf9d5efb16efa125f615023ccbdaafa8",
+    "verifiedAgainst": "5f676a5a940c440c34a2dfa67eb55655ecc4e968",
     "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
   },
   "standard_axioms": [
@@ -19,7 +19,7 @@
   ],
   "paper": {
     "path": "paper/paper.tex",
-    "sha256": "e8e1557c65c82b7528348a3c3ba58bf41d92d1be972e9f8a453d3fea955aeccb"
+    "sha256": "1f625aa4589045513977c4f646ee7d2c639d0282c1d55b072c59605b79b58d1e"
   },
   "scope": "Principal algebraic statements of DoubleKerrSchild.lean (9 entries), the necessity statements through the non-degeneracy Prop and in characteristic zero (4 entries), and the minimality counterexamples (4 entries); the remaining theorems in the CI axiom table are helper lemmas and release lemmas.",
   "open": {
@@ -41,7 +41,7 @@
     "intended_correspondence",
     "_locked"
   ],
-  "transcriptionRegionSha256": "afe5958b8101aeba4f8e9a0b4d67ad5c75312b607a229811a9f553e280b91904",
+  "transcriptionRegionSha256": "815658c5da56614434b786bf742c939406ae87d05bdaa4469cbf74b5b3646701",
   "entries": [
     {
       "id": "nulls",
