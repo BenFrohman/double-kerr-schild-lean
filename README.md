@@ -1,5 +1,7 @@
 # Double Kerr-Schild Algebraic Engine
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25865461.svg)](https://doi.org/10.5281/zenodo.25865461) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE) [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-brightgreen.svg)](https://orcid.org/0009-0006-7068-3718)
+
 Lean 4 + Mathlib formalization of the algebraic double Kerr-Schild ansatz over an arbitrary field `F` and finite index type `n`:
 
 ```
@@ -102,3 +104,22 @@ Every public theorem uses only standard Lean axioms (`propext`, `Classical.choic
 ## License
 
 Apache-2.0 (see `LICENSE` and `NOTICE`). The paper in `paper/` ([PDF](paper/paper.pdf)) is licensed under CC BY 4.0 (see `paper/NOTICE`).
+
+## Citation
+
+If you use this formalization or the accompanying paper ([`paper/paper.pdf`](paper/paper.pdf)), please cite [`CITATION.cff`](CITATION.cff) and the published Zenodo record:
+
+- **Paper & Archive DOI:** [10.5281/zenodo.25865461](https://doi.org/10.5281/zenodo.25865461) (Concept DOI: [10.5281/zenodo.25855788](https://doi.org/10.5281/zenodo.25855788))
+
+```bibtex
+@misc{frohman2026doublekerrschild,
+  author       = {Frohman, Benjamin Stanley},
+  title        = {The Double Kerr--Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of Double-Null Preservation, the Exactly Linear Inverse, and $\det g = \det \eta$},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25865461},
+  url          = {https://doi.org/10.5281/zenodo.25865461}
+}
+```
